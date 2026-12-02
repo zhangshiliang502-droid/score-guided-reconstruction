@@ -262,7 +262,7 @@ def resolve_score_cache(
         )
         if contract_version != CACHE_CONTRACT_VERSION:
             raise ValueError(
-                f"Score cache must use contract v{CACHE_CONTRACT_VERSION}; "
+                f"Expected score-cache format v{CACHE_CONTRACT_VERSION}, "
                 f"got v{contract_version}"
             )
         state["stages"]["construct_score"] = {

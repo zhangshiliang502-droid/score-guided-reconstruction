@@ -17,13 +17,13 @@ The suffixes `l10` and `l50` distinguish the recorded lambda values. The
 | Field | Meaning |
 |---|---|
 | `dataset` | Evaluation dataset |
-| `configuration_id` | Public identifier for the complete parameter row |
+| `configuration_id` | Public ID for this set of DWG parameters |
 | `sample_count` | Number of input samples supplied to DWG |
-| `initialization` | Human-readable initialization mode |
+| `initialization` | Gauss-map or random initialization |
 | `input_normal_mode` | DWG `--in_normal` value (`0`: random, `3`: Gauss map) |
 | `max_octree_depth` | DWG `--max_depth` value |
 | `iteration_grid_resolution` | Marching-cubes resolution used during iteration |
-| `final_grid_resolution` | Resolution of the retained extraction |
+| `final_grid_resolution` | Grid resolution used to extract the saved mesh |
 | `iterations` | Number of DWG iterations |
 | `use_radii` | Whether DWG screening radii are enabled |
 | `knn_neighbors` | Main neighborhood size |

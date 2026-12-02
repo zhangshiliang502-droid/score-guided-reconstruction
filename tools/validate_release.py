@@ -257,7 +257,7 @@ def validate_manifest_entries(
     entries: list[Any],
     sources: dict[str, Any],
 ) -> tuple[dict[tuple[str, str], str], list[str]]:
-    """Return the dataset-role path map and any structural errors."""
+    """Map each (dataset, role) pair to its file path and report malformed entries."""
     actual: dict[tuple[str, str], str] = {}
     invalid: list[str] = []
     for entry in entries:
@@ -309,7 +309,7 @@ def verify_external_asset_identities(
     asset_root: Path,
     report: Report,
 ) -> None:
-    """Verify the size and SHA-256 identity of each evaluation input."""
+    """Check each evaluation input against its recorded size and SHA-256."""
     mismatches: list[str] = []
     verified = 0
     for entry in entries:
@@ -327,11 +327,11 @@ def verify_external_asset_identities(
 
     if mismatches:
         report.error(
-            "low-dimensional external asset identity mismatch:\n  "
+            "3D evaluation files with a size or SHA-256 mismatch:\n  "
             + "\n  ".join(mismatches)
         )
     else:
-        report.check(f"low-dimensional external asset SHA-256 values: {verified}")
+        report.check(f"3D evaluation files verified by size and SHA-256: {verified}")
 
 
 def check_lowdim_asset_manifest(

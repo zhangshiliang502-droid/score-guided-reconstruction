@@ -25,7 +25,8 @@ meshes and 54 evaluation files (27 input clouds and 27 reference meshes).
 Use the repository root as `--asset-root`. The inputs are listed in the
 [dataset index](../datasets/README.md).
 
-Aggregate SGR--DWG results are under `lowdim/summary/`.
+The SGR and DWG comparison is in `lowdim/summary/`. For the contents of each
+3D run directory, see [lowdim/README.md](lowdim/README.md).
 
 ## High-dimensional results
 
@@ -38,12 +39,13 @@ example_<D>d/
 └── result/summary.json
 ```
 
-Preview or execute a configuration with:
+The first command previews the 6D experiment. The second runs it with
+`--device cuda`.
 
 ```bash
 python tools/reproduce_highdim.py --examples example_6d --dry-run
 python tools/reproduce_highdim.py --examples example_6d --device cuda
 ```
 
-The [3D results](lowdim/README.md) and [high-dimensional examples](highdim/README.md)
-describe the records for each benchmark.
+The six geometries and their dimensions are listed in
+[highdim/README.md](highdim/README.md).

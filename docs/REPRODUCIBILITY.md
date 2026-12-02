@@ -63,10 +63,10 @@ outputs under the selected output root. It reuses completed stages. Use
 `--stages` to select any subset of `generate`, `train`, `reconstruct` and
 `evaluate`.
 
-The six saved summaries match Table 4 of the manuscript. To verify the
-underlying runs independently, obtain their trained checkpoints and point
-sets or repeat training. The download omits those checkpoints and point sets.
-The training and reconstruction commands above produce new ones.
+The six saved summaries match Table 4 of the manuscript. An independent
+check requires either the original checkpoints and reconstructed point sets
+(which are unavailable in the download) or a new training and reconstruction
+run using the commands above.
 
 ## Retained three-dimensional benchmark
 
@@ -77,7 +77,8 @@ git lfs pull
 python tools/validate_release.py --profile results
 ```
 
-To install a separately supplied, checksummed result archive, use the installer.
+If the results come in a separate ZIP archive, the installer checks each
+file's size and SHA-256 against the archive manifest before installing it.
 
 ```bash
 python tools/install_paper_results.py \

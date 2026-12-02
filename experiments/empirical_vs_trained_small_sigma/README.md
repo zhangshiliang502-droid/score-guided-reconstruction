@@ -1,8 +1,8 @@
 # Empirical score versus trained score at small noise scales
 
-The 3D method uses an empirical Gaussian-weighted KNN score. Here it is
-compared with direct DSM and conservative energy-based DSM on Bunny,
-Gargoyle and Flower. On the unit sphere, the exact score is known.
+This experiment compares the 3D method's empirical Gaussian-weighted KNN
+score with direct DSM and conservative energy-based DSM on Bunny, Gargoyle
+and Flower. The unit sphere supplies an analytic reference score.
 
 These experiments supplement the paper's 27-shape reconstruction benchmark
 and fall outside Tables 1–4. The sphere report writes
@@ -28,10 +28,10 @@ shapes. DSM results report the mean ± sample standard deviation across seeds.
 
 ## Real-shape small-noise result
 
-At `sigma = 0.002`, the surface residual is the mean distance to an independent
-2M-point reference after one score-based denoising step, divided by `sigma`.
-The normal-slope ratio measures the restoring slope over offsets in
-`[-sigma, sigma]` along the normal. Its ideal value is one.
+The table gives results at `sigma = 0.002`. Surface residual is the mean
+distance to the independent 2M-point reference after one score-based denoising
+step, divided by `sigma`. The normal-slope ratio measures the restoring slope
+over offsets in `[-sigma, sigma]` along the normal. Its ideal value is one.
 
 | Shape | Score estimator | Surface residual / `sigma` ↓ | Normal-slope ratio → 1 |
 |:---|:---|---:|---:|
@@ -45,10 +45,10 @@ The normal-slope ratio measures the restoring slope over offsets in
 |  | Direct DSM | 1.0197 ± 0.0003 | 0.0019 ± 0.0003 |
 |  | Energy DSM | 1.0192 ± 0.0008 | 0.0021 ± 0.0013 |
 
-At `sigma = 0.002`, the one-step surface residual for empirical KNN is about
-50%–56% lower than for the trained estimators on all three shapes. The
-empirical field retains a near-unit restoring slope. Both learned fields
-smooth out the normal transition, with slopes close to zero on Flower.
+Across these three shapes at `sigma = 0.002`, empirical KNN has about
+50%–56% lower one-step residuals than the trained estimators. Its restoring
+slope stays close to one. The trained fields have smoother normal transitions.
+On Flower their slope ratios are 0.0019 (direct DSM) and 0.0021 (energy DSM).
 Empirical KNN also has lower residuals at `sigma = 0.005` and `0.01`. The
 gap grows as the noise scale decreases.
 
@@ -106,8 +106,8 @@ bash launch_real_shapes.sh
 
 The launcher prepares fixed supports and independent references, trains the
 direct and energy DSM models, and writes the tables and figures. Git excludes
-the checkpoints and the dense supports that the launcher can regenerate.
-The launcher resolves relative `OUTPUT_ROOT` paths from the experiment directory.
+the checkpoints and dense supports. Rerun the preparation step to rebuild
+the supports. Relative `OUTPUT_ROOT` paths start in the experiment directory.
 
 ## Analytic sphere control
 

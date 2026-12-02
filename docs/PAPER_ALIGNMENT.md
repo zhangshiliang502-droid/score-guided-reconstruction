@@ -12,18 +12,18 @@ The checked manuscript source has SHA-256
 |---|---|
 | Implicit representation | The network outputs `Phi`. The associated nonnegative potential is `H = Phi^2 / 2`; both have the same zero set. |
 | Mean/max-radius normalization | Both pipelines center the input by its empirical mean and divide by its maximum centered radius. Re-evaluation uses the saved training mean and scale. |
-| Local sampling | A uniform input anchor and a uniform unit direction are combined with `r = max(2.5*sigma + sigma*xi, 0)`, `xi ~ N(0,1)`. This is a Gaussian radius clamped at zero. |
+| Local sampling | Choose an input point and a unit direction uniformly. The offset in that direction has radius `r = max(2.5*sigma + sigma*xi, 0)`, with `xi ~ N(0,1)`. |
 | Global sampling | Uniform sampling in the normalized input bounding box with 30% of each coordinate span added on each side. |
 | Empirical score | `01_lowdim_sgr/code/construct_score.py` subtracts the query from the Gaussian-weighted neighbor mean and divides by `sigma^2`. By default it uses the input cloud as support. The selected paper models used additional dense support. |
 | Conservative score | `02_highdim_sgr/code/construct_score.py` learns `U = sigma*E`. The score `-grad(U)/sigma` equals the manuscript's `-grad(E)`. |
-| Score-pull loss | `1000 * mean(||Phi*grad(Phi)/||grad(Phi)|| + sigma^2*score||^2)`. Small gradient norms are bounded below for numerical stability. |
+| Score-pull loss | `1000 * mean(\|\|Phi*grad(Phi)/\|\|grad(Phi)\|\| + sigma^2*score\|\|^2)`. A lower bound on the gradient norm in the denominator keeps the division stable near zero. |
 | Exterior direction loss | `lambda_dir * mean(1-cos(-grad(Phi^2), score))`. The 3D per-dataset weight is recorded as `lambda_global`; all six high-dimensional configurations use 20. |
 | SIREN | Four hidden layers, width 128, `omega0=20`, one scalar output. The 3D analytic chain-rule gradient is mathematically equivalent to automatic differentiation, including parameter derivatives. |
 | 3D extraction | Marching cubes on a `360^3` grid, 10% input-box padding per side, all components retained. |
 | High-dimensional extraction | One million uniform box candidates, 20 bounded Newton steps, maximum step 0.1, squared-gradient denominator bounded below by `1e-12`, box clipping, acceptance at `abs(Phi)<=1e-4` and gradient norm `>1e-6`, 250,000 retained points. |
 | 3D distance metrics | One million independent area-weighted samples per mesh. Nearest sample distances approximate point-to-surface RMSE and define the squared bidirectional Chamfer estimate. |
 | 3D ghosts | A component counts as a ghost when its median vertex distance to the full input cloud exceeds three times that cloud's median eighth-neighbor spacing. The reported ratio is area-weighted. |
-| High-dimensional evaluation | Exactly 100,000 converged input projections; spacing from 250,000 reference points; pointwise ghosts use a strict distance threshold of three times the median eighth-neighbor spacing. |
+| High-dimensional evaluation | All 100,000 input projections must converge. Estimate median eighth-neighbor spacing from 250,000 reference points. A reconstructed point is a ghost if its reference distance exceeds three times that median. |
 
 New caches and the configuration records call the local sampling rule
 `clamped_gaussian`. Saved checkpoints call it `gaussian_abs`. The original

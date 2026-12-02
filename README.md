@@ -73,7 +73,7 @@ python -m pip install -r requirements.txt
 python tools/validate_release.py --profile source
 ```
 
-For a Conda environment, use the supplied environment file.
+With Conda, create and activate the `score-guided-reconstruction` environment.
 
 ```bash
 conda env create -f environment.yml
@@ -140,7 +140,8 @@ python tools/reproduce_highdim.py \
   --device cuda
 ```
 
-To inspect or re-evaluate the saved 3D results, run the validator and evaluator.
+Fetch the saved 3D results, verify the files and recompute the metrics for all
+27 meshes.
 
 ```bash
 git lfs pull
@@ -184,7 +185,6 @@ with the GPU and the versions of CUDA, PyTorch and scientific libraries.
 ## Citation
 
 GitHub reads the software citation from [CITATION.cff](CITATION.cff).
-The corresponding BibTeX entry is below.
 
 ```bibtex
 @software{zhang2026scoreguided,

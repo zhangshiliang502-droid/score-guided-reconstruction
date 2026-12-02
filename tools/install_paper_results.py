@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify and install a retained-results release archive into a source clone."""
+"""Verify the files in a 3D paper-results ZIP archive and install them in a checkout."""
 
 from __future__ import annotations
 

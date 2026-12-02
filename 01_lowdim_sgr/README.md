@@ -21,9 +21,9 @@ The code subtracts the input mean and divides by the maximum centered radius.
 For each local query it draws an input point and a unit direction uniformly,
 then uses radius `max(2.5*sigma + sigma*xi, 0)` for `xi ~ N(0,1)`. Both
 `clamped_gaussian` and the older checkpoint label `gaussian_abs` refer to
-this rule. A negative draw contributes radius zero. Global queries come from
-the normalized bounding box with 30% padding. `models.py` computes the SIREN
-input gradient analytically.
+this rule. If the proposed radius is negative, the query stays at its anchor.
+Global queries come from the normalized bounding box with 30% padding.
+`models.py` computes the SIREN input gradient analytically.
 
 Before building a large score cache, estimate the K values for 98% and 99%
 of the Gaussian kernel mass.
@@ -42,10 +42,10 @@ connected component at level zero.
 
 By default, `main.py` builds the score cache from the input cloud. To reuse
 one, pass a validated version-4 input-cloud cache with `--score-cache-pt`.
-The selected paper checkpoints use an older cache format and can be
-re-evaluated directly. Retraining them requires the original dense score
-support and a trainer that reads its cache format. Those caches are
-unavailable in this release.
+The paper runs used version-2 dense-support caches. The bundled data suffice
+to re-evaluate the saved results. Exact retraining also needs the original
+dense support and a trainer that reads its cache format. The version-2
+caches are unavailable in this release.
 
 `reconstruct_lowdim_benchmark.py` runs extraction for all 27 selected checkpoints
 using their recorded `360^3`, 10%-padded domains.

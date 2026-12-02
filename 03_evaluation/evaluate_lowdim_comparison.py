@@ -172,8 +172,9 @@ def latex_ghost_table(rows: list[dict[str, Any]]) -> str:
         r"\begin{table}[t]",
         r"\centering",
         (
-            r"\caption{Ghost-component detection on the complete meshes "
-            r"extracted from the input bounding box with 10\% padding per side.}"
+            r"\caption{Component counts, ghost counts and ghost area percentages "
+            r"for the complete SGR and DWG meshes. Both extraction grids extend "
+            r"10\% beyond the input bounding box on each side.}"
         ),
         r"\label{tab:dwg-ghost}",
         r"\begin{tabular}{lrrrrrr}",
@@ -397,10 +398,10 @@ def write_comparison_outputs(
             sgr_key="sgr_rmse",
             dwg_key="dwg_rmse",
             caption=(
-                "Point-to-surface RMSE on independent reference-mesh samples. "
-                "Both methods use $360^3$ final extraction over their input "
-                "bounding box with 10\\% padding per side, followed by the "
-                "same training normalization (lower is better)."
+                "Point-to-surface RMSE on independent reference-mesh samples "
+                "(lower is better). SGR and DWG use $360^3$ grids with 10\\% "
+                "padding on each side of their input bounding boxes. Distances "
+                "use the same training normalization."
             ),
             label="tab:dwg-rmse",
         ),
@@ -413,10 +414,10 @@ def write_comparison_outputs(
             dwg_key="dwg_chamfer_l2",
             caption=(
                 "Squared bidirectional Chamfer distance on independent "
-                "reference-mesh samples. Both methods use $360^3$ final "
-                "extraction over their input bounding box with 10\\% padding "
-                "per side, followed by the same training normalization "
-                "(lower is better)."
+                "reference-mesh samples (lower is better). Distances use the "
+                "same training normalization for both methods. Each mesh is "
+                "extracted on a $360^3$ grid with 10\\% padding on each side "
+                "of the input bounding box."
             ),
             label="tab:dwg-chamfer",
         ),

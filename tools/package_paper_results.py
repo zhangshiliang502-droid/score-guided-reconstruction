@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Package the retained low-dimensional results as a checksummed archive.
+"""Package the paper's 3D checkpoints, reconstructions and evaluation records in a ZIP.
 
-The archive contains checkpoints, reconstructions and evaluation records.
-The input clouds and reference meshes are downloaded separately through Git
-LFS under datasets/.
+The archive includes a checksum for each file. Fetch the input clouds and
+reference meshes separately with Git LFS under datasets/.
 """
 
 from __future__ import annotations

@@ -11,7 +11,7 @@ and use terms for each dataset are listed below.
 | Source code and 33 experiment configurations | Yes | Ordinary Git clone | `validate_release.py --profile source` |
 | Selected 3D checkpoints and meshes | Yes | Git LFS | `validate_release.py --profile results` |
 | 27 3D input clouds and 27 independent reference meshes | Yes | `datasets/`, through Git LFS | `--profile lowdim-evaluation --asset-root .` |
-| Dense score support for selected 3D models | No | Not distributed with this release | Exact selected-model retraining is unavailable without it |
+| Dense score support for selected 3D models | No | Original training caches or score-support samples | Required for exact retraining of the selected checkpoints |
 | Six analytic high-dimensional datasets | Generated on demand | Included analytic definitions and configurations | `--profile highdim-data` |
 
 ## Download and validate the 3D inputs
@@ -74,8 +74,8 @@ upstream components or resampling the points changes the evaluation inputs.
 Third-party geometry used in these experiments retains its original terms.
 The MIT license covers the repository's own code. See [ARTIFACTS.md](../ARTIFACTS.md).
 
-The manifest identifies the source group for every file. To rebuild it from
-the bundled inputs, run the manifest script.
+After fetching the inputs, this command rebuilds the manifest from the files
+on disk and records the source group for each one.
 
 ```bash
 python tools/build_lowdim_asset_manifest.py --asset-root .
