@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Chain low-dimensional score construction and Phi training.
+"""Fit a 3D implicit field to a point cloud.
 
-Run ``construct_score.py`` followed by ``train_phi.py`` and save the learned
-implicit-function checkpoint, stage logs and pipeline state.
+Build the score cache with ``construct_score.py`` or reuse an existing cache,
+then run ``train_phi.py`` to fit the field. Save the implicit-function
+checkpoint, stage logs and pipeline state.
 """
 
 from __future__ import annotations
@@ -171,7 +172,7 @@ def run_stage(
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Input a 3D point cloud and output a learned implicit function checkpoint."
+        description="Fit a 3D implicit field to a point cloud and save its checkpoint."
     )
     parser.add_argument("--point-cloud", required=True, help="Input [N,3] CSV or NPY point cloud.")
     parser.add_argument("--output-dir", required=True)

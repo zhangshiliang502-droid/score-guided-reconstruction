@@ -22,8 +22,8 @@ FORMAL_ARCHITECTURE = {"hidden_dim": 128, "hidden_layers": 4, "omega0": 20.0}
 
 
 def parse_bounds(text: str) -> tuple[tuple[float, float], tuple[float, float], tuple[float, float]]:
-    # Accept both the public xmin,...,zmax form and the batch runner's
-    # xlow,xhigh;ylow,yhigh;zlow,zhigh form.
+    # CLI bounds use commas throughout. The batch runner separates axis pairs
+    # with semicolons (xlow,xhigh;ylow,yhigh;zlow,zhigh).
     values = [float(value.strip()) for value in text.replace(";", ",").split(",") if value.strip()]
     if len(values) != 6:
         raise ValueError("--bounds requires xmin,xmax,ymin,ymax,zmin,zmax")
@@ -98,22 +98,22 @@ def load_model(path: Path, device: torch.device) -> tuple[SIRENImplicitSurface, 
         raise FileNotFoundError(path)
     checkpoint = torch.load(path, map_location=device, weights_only=True)
     if not isinstance(checkpoint, dict):
-        raise ValueError("Formal extraction requires a checkpoint dictionary")
+        raise ValueError("Expected a checkpoint dictionary")
     meta = checkpoint.get("meta")
     if not isinstance(meta, dict) or str(meta.get("model_type")) != "siren":
-        raise ValueError("Formal extraction requires an SGR SIREN checkpoint")
+        raise ValueError("Mesh extraction requires an SGR SIREN checkpoint")
     if int(meta.get("data_dim", 3)) != 3:
         raise ValueError("Low-dimensional extraction requires a 3D checkpoint")
     if str(meta.get("loss", {}).get("name")) != FORMAL_LOSS:
-        raise ValueError(f"Formal extraction requires loss={FORMAL_LOSS}")
+        raise ValueError(f"Expected checkpoint loss={FORMAL_LOSS}")
     for key, expected in FORMAL_ARCHITECTURE.items():
         if float(meta.get(key, float("nan"))) != float(expected):
-            raise ValueError(f"Formal extraction requires {key}={expected}")
+            raise ValueError(f"Expected checkpoint {key}={expected}")
     if int(checkpoint.get("step", -1)) <= 0:
-        raise ValueError("Formal extraction requires a completed training checkpoint")
+        raise ValueError("The checkpoint must record a completed training step")
     state = checkpoint.get("model_state_dict")
     if not isinstance(state, dict):
-        raise ValueError("Formal extraction checkpoint is missing model_state_dict")
+        raise ValueError("Expected a model_state_dict dictionary in the checkpoint")
     model = SIRENImplicitSurface(
         hidden_dim=int(meta["hidden_dim"]),
         hidden_layers=int(meta["hidden_layers"]),
@@ -173,7 +173,7 @@ def marching_cubes(
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Extract the formal complete SGR Phi=0 mesh at 360^3.")
+    parser = argparse.ArgumentParser(description="Extract all components of the SGR Phi=0 mesh on a 360^3 grid.")
     parser.add_argument("--checkpoint", required=True)
     domain = parser.add_mutually_exclusive_group(required=True)
     domain.add_argument(

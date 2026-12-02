@@ -1,9 +1,9 @@
 # Additional real-shape experiment inputs
 
-The retained real-shape experiment uses the exact file identities listed in
-[`protocol.json`](../results/real_shapes/protocol.json). Bunny's input cloud
-and reference mesh, and Flower's input cloud, are included under the root
-`datasets/` directory. The following additional inputs are not bundled.
+The root `datasets/` directory contains Bunny's input cloud and reference
+mesh and Flower's input cloud. Repeating the Gargoyle and Flower runs requires
+the additional files below. The [experiment protocol](../results/real_shapes/protocol.json)
+lists the files used in the reported runs.
 
 ## Gargoyle oriented scan
 
@@ -28,9 +28,9 @@ elsewhere.
 
 ## Gargoyle normalization point cloud
 
-The retained experiment also uses a separate 100,000-point CSV to define its
-mean/max-radius normalization. Supply it as `GARGOYLE_POINT_CLOUD`; downloading
-the oriented scan alone does not supply this exact sample.
+The run uses a separate 100,000-point CSV to compute the mean and maximum
+centered radius. Set `GARGOYLE_POINT_CLOUD` to that CSV in addition to
+downloading the oriented scan.
 
 Expected SHA-256:
 
@@ -38,10 +38,9 @@ Expected SHA-256:
 cf7881065823ec0ec16ce17c46b98887d15eeb10755df43792a95a2bf5394efa
 ```
 
-This repository does not provide an acquisition URL for that exact derivative
-sample. Without it, the Gargoyle results can be inspected, but the retained
-run cannot be replayed from bundled inputs alone. Use `DATASETS=bunny` to run
-the comparison with inputs included in the repository.
+The repository includes the Gargoyle results for inspection. Repeating the
+run requires the CSV matching this hash, for which there is no download link
+here. To run with bundled inputs, set `DATASETS=bunny`.
 
 ## Flower reference mesh
 
@@ -52,10 +51,10 @@ Its expected SHA-256 is:
 274b9b53b08f3b772a555fe7138064dc1dff4c85d636012e4303f5cf9553f83c
 ```
 
-The bundled Flower reference mesh has a different file digest. It can be
-supplied through `FLOWER_SURFACE` for a new run, but that changes the recorded
-input identity. This repository does not provide a separate download URL for
-the exact reference file used by the retained real-shape experiment.
+The bundled Flower reference mesh has a different SHA-256 hash. Set
+`FLOWER_SURFACE` to that mesh for a new run. Repeating the reported run
+requires the mesh matching the hash above, for which there is no download
+link here.
 
 Source attribution and applicable upstream terms remain required for all
 external geometry.

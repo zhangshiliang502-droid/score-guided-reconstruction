@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Chain high-dimensional Energy score learning and Phi training.
+"""Fit a conservative score and an implicit field Phi to a high-dimensional cloud.
 
-Run conservative Energy-score learning followed by implicit-function
-training, saving both checkpoints, stage logs and pipeline state.
+Train the energy model first, then the implicit field. Save both checkpoints,
+the stage logs and the pipeline state.
 """
 
 from __future__ import annotations
@@ -191,7 +191,7 @@ def run_stage(
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Input an N-by-D point cloud and output a learned implicit function checkpoint."
+        description="Fit an implicit field to an N-by-D point cloud and save its checkpoint."
     )
     parser.add_argument("--point-cloud", required=True)
     parser.add_argument("--output-dir", required=True)

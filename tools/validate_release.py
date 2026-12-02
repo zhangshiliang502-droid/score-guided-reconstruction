@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the public source tree and optional paper assets.
+"""Check the source tree, experiment records and optional paper data.
 
 Profiles:
 
@@ -14,8 +14,8 @@ Profiles:
 ``paper``
     ``lowdim-evaluation`` plus ``highdim-data``.
 
-The command uses only the Python standard library so it can run before the
-scientific environment is installed.
+The checks need only the Python standard library and can run before
+installation of the scientific packages.
 """
 
 from __future__ import annotations
@@ -415,7 +415,7 @@ def check_lowdim_protocol(
     stats: dict[str, Any],
     report: Report,
 ) -> None:
-    """Check the frozen 360^3, 10%-padding, all-component protocol."""
+    """Check that the saved grid, padding and component policy match the 3D benchmark."""
     extraction = config["extraction_parameters"]
     expected_extraction = (
         int(extraction["grid_resolution"]) == 360
@@ -423,7 +423,7 @@ def check_lowdim_protocol(
         and str(extraction["component_policy"]) == "all_components"
     )
     if not expected_extraction:
-        report.error(f"non-formal extraction protocol: {dataset}")
+        report.error(f"{dataset} extraction settings differ from the 3D benchmark")
 
     retained_protocol = (
         int(stats["grid_n"]) == 360
@@ -431,7 +431,7 @@ def check_lowdim_protocol(
         and str(stats["component_policy"]) == "all_components"
     )
     if not retained_protocol:
-        report.error(f"non-formal retained reconstruction: {dataset}")
+        report.error(f"{dataset} saved mesh does not match the 3D benchmark extraction settings")
 
 
 def check_retained_checkpoint(path: Path, dataset: str, report: Report) -> bool:

@@ -168,7 +168,7 @@ def cache_metadata(
     bg_high: np.ndarray,
     rng_seed: int,
 ) -> dict[str, Any]:
-    """Describe the normalization, sampling law, and KNN score contract."""
+    """Record the normalization, sampling law and KNN score settings."""
     return {
         "point_cloud": str(point_cloud),
         "num_points": point_count,
@@ -238,7 +238,7 @@ def save_cache(
 
 
 def build_cache(args: argparse.Namespace) -> None:
-    """Sample local/global queries, evaluate scores, and save cache contract v4."""
+    """Sample local and global queries and save their scores in a version-4 cache."""
     device = torch.device(args.device)
     if device.type == "cuda" and not torch.cuda.is_available():
         raise RuntimeError("CUDA was requested but is unavailable")

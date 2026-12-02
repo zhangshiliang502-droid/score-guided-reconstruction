@@ -1,4 +1,4 @@
-"""Shared zero-set projection and metric primitives for formal evaluation."""
+"""Zero-set projection and distance metrics for the high-dimensional benchmark."""
 
 from __future__ import annotations
 
@@ -22,9 +22,9 @@ def validate_formal_loss(meta: dict) -> None:
     """Validate checkpoint architecture and loss settings against the experiment."""
     loss = meta.get("loss")
     if not isinstance(loss, dict) or str(loss.get("name")) != FORMAL_LOSS:
-        raise ValueError(f"checkpoint does not use the formal loss {FORMAL_LOSS}")
+        raise ValueError(f"expected checkpoint loss {FORMAL_LOSS}")
     if str(loss.get("local_query_mode")) != "radial_shell":
-        raise ValueError("checkpoint does not use the table's radial-shell local queries")
+        raise ValueError("expected radial-shell local queries for the paper benchmark")
     local_shell_center_sigma = float(
         loss.get("local_shell_center_sigma", float("nan"))
     )
@@ -74,7 +74,7 @@ def load_model(path: Path, device: torch.device) -> tuple[SIRENImplicitSurface, 
     validate_formal_loss(meta)
     for key, expected in FORMAL_ARCHITECTURE.items():
         if float(meta[key]) != float(expected):
-            raise ValueError(f"checkpoint does not use formal {key}={expected}")
+            raise ValueError(f"expected checkpoint {key}={expected}")
     if int(payload.get("step", -1)) <= 0:
         raise ValueError("checkpoint has no completed training step")
     model = SIRENImplicitSurface(

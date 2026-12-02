@@ -1,9 +1,7 @@
 # Release validation
 
-This guide describes the supplied material and the checks available to verify
-it. Reproducibility scope and data provenance are documented
-in [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md) and
-[`DATA_LAYOUT.md`](DATA_LAYOUT.md).
+For experiment commands and data sources, see
+[REPRODUCIBILITY.md](REPRODUCIBILITY.md) and [DATA_LAYOUT.md](DATA_LAYOUT.md).
 
 ## Included release material
 
@@ -18,9 +16,9 @@ in [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md) and
 | Artifact provenance and use notice | `ARTIFACTS.md` |
 | Citation metadata | `CITATION.cff` |
 
-The 54 manifest-identified inputs retain their source provenance and upstream
-terms; see [`ARTIFACTS.md`](../ARTIFACTS.md). Dense score caches, run directories,
-logs and machine-specific files are not part of this input bundle.
+The 54 inputs are subject to their original source terms. The input bundle
+excludes dense score caches, run directories, logs and machine-specific files.
+See [ARTIFACTS.md](../ARTIFACTS.md).
 
 ## Validation profiles
 
@@ -35,29 +33,26 @@ python -m unittest discover -s tests -v
 python tools/smoke_test_lowdim.py
 ```
 
-These checks cover the method and experiment source syntax, the 27
-low-dimensional and six high-dimensional experiment records, Git LFS policy, retained checkpoint
-metadata, mesh structure, portable paths and the 54-file input manifest. The
-low-dimensional evaluation profile additionally verifies every input file by
-size and SHA-256.
+The checks cover Python syntax in the method and experiment code, the 27
+low-dimensional and six high-dimensional experiment records, Git LFS rules,
+checkpoint metadata, mesh structure, relative paths and the 54-file manifest.
+The `lowdim-evaluation` profile also checks each input's size and SHA-256.
 
 `tests/test_paper_formulas.py` checks score and energy conventions, the exact
 SIREN chain-rule derivatives, the local/global loss, clamped local sampling,
-legacy sampling-label validation, and bounded Newton projection. The separate
-manuscript comparison and its verification limits are documented in
-[`PAPER_ALIGNMENT.md`](PAPER_ALIGNMENT.md).
+legacy sampling labels and bounded Newton projection. For the checks against
+the manuscript, see [PAPER_ALIGNMENT.md](PAPER_ALIGNMENT.md).
 
 ## Data paths
 
-All 3D evaluation inputs are resolved relative to `--asset-root` under
-`datasets/`. The bundled inputs use `--asset-root .` from the repository root.
-Generated runs use caller-selected output directories, and all
-stored experiment paths follow the documented relative-path contract.
+The 3D evaluator reads `datasets/` under `--asset-root`. For the bundled
+inputs, run from the repository root with `--asset-root .`. Experiment records
+store relative paths. For new runs, choose the output directory when launching
+the script.
 
 ## Reproducibility boundary
 
-The release supports fitting new point clouds, inspecting all retained 3D
-outputs, verifying retained results against the bundled evaluation inputs and
-regenerating the analytic high-dimensional datasets. The original dense score
-caches used for the selected 3D checkpoints are not distributed, so exact
-selected-checkpoint retraining is outside the bundled artifact scope.
+The supplied code fits new point clouds and regenerates the analytic
+high-dimensional datasets. All saved 3D results can be inspected and checked
+against the bundled evaluation inputs. Retraining the selected 3D checkpoints
+requires the original dense score caches, which are unavailable here.

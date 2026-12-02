@@ -1,8 +1,8 @@
-# Retained paper results are binary and should never enter ordinary Git blobs.
+# Store the selected checkpoints and reconstructed meshes in Git LFS.
 example/lowdim/example_*/result/implicit_function/best.pt filter=lfs diff=lfs merge=lfs -text
 example/lowdim/example_*/result/reconstruction/zero_mesh.npz filter=lfs diff=lfs merge=lfs -text
 
-# Keep source and experiment records portable across operating systems.
+# Use LF line endings for source files and experiment records.
 *.py text eol=lf
 *.md text eol=lf
 *.json text eol=lf

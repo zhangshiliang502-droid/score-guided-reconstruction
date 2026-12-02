@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Generate independent analytic reference meshes for three synthetic datasets.
 
-The meshes are evaluated independently of the released training point clouds:
-their vertices are obtained directly from the analytic parameterizations used
-to define Sphere, CV2Radial_a020_f16, and FlowerPetal.
+Compute the vertices of Sphere, CV2Radial_a020_f16 and FlowerPetal from
+their analytic parameterizations, independently of the training clouds.
 """
 
 from __future__ import annotations
@@ -104,10 +103,9 @@ def radial_vertices(
         axis=-1,
     )
 
-    # The analytic parameterizations are defined almost everywhere on S^2.
-    # A single cap vertex closes each measure-zero polar seam. Using the mean
-    # of the adjacent ring avoids introducing a point sampled from a training
-    # cloud and also handles FlowerPetal's phi-dependent limiting radius.
+    # Each measure-zero polar seam on S^2 needs one cap vertex. The adjacent
+    # ring mean accounts for FlowerPetal's phi-dependent limiting radius and
+    # keeps the cap independent of the training cloud.
     north = rings[0].mean(axis=0, dtype=np.float64)
     south = rings[-1].mean(axis=0, dtype=np.float64)
     vertices = np.concatenate(

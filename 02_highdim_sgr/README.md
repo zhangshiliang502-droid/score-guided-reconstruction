@@ -12,23 +12,22 @@ point cloud + metadata
 best.pt + reconstruct.py  ->  normalized and physical zero-set points
 ```
 
-`construct_score.py` trains an EnergyMLP at `sigma=0.01`. The network outputs
-the scaled energy `U = sigma*E`; the conservative score is
-`-grad(U)/sigma = -grad(E)`, using the paper's energy convention.
-`train_phi.py` then fits a four-hidden-layer,
-128-unit SIREN with `omega0=20` using local score-pull and global direction
-losses. Its output is the implicit field `Phi`, and the associated
-nonnegative potential is `H = Phi^2 / 2`.
+`construct_score.py` trains an EnergyMLP at `sigma=0.01`. Its output is the
+scaled energy `U = sigma*E`, giving the conservative score
+`-grad(U)/sigma = -grad(E)` in the paper's notation. `train_phi.py` fits
+the implicit field `Phi` with a SIREN (four hidden layers of 128 units,
+`omega0=20`) using the local score-pull and global direction losses. The
+corresponding nonnegative potential is `H = Phi^2 / 2`.
 
 `reconstruct.py` samples the normalized bounding box and uses the bounded
 Newton update in `projection.py` to project candidates to `Phi=0`. Points that
 fail the residual or gradient criteria are rejected.
 
-Paper data generation is isolated in `generate_paper_data.py`. Analytic
-expressions are used only by the explicit generator and evaluator; production
-training and reconstruction receive sampled point clouds only.
+For the paper examples, `generate_paper_data.py` and the evaluator use the
+analytic expressions. Training and reconstruction take the sampled point
+clouds as input.
 
-Preview a paper workflow without running it:
+Preview the commands for the 6D example with `--dry-run`.
 
 ```bash
 python tools/reproduce_highdim.py --examples example_6d --dry-run

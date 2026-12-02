@@ -17,17 +17,16 @@ point cloud
 best.pt + point cloud + reconstruct.py  ->  zero_mesh.npz
 ```
 
-Coordinates are centered by the input mean and divided by the maximum centered
-radius. Local queries use a uniform input anchor, a uniform unit direction,
-and radius `max(2.5*sigma + sigma*xi, 0)` for `xi ~ N(0,1)`. This sampling
-law is named `clamped_gaussian`. The legacy `gaussian_abs` label in retained
-checkpoint metadata denotes the same clamping operation; it does not take
-the absolute value of a Gaussian draw. Global queries are drawn
-from the normalized bounding box with 30% padding. `models.py` evaluates the
-SIREN input gradient analytically.
+The code subtracts the input mean and divides by the maximum centered radius.
+For each local query it draws an input point and a unit direction uniformly,
+then uses radius `max(2.5*sigma + sigma*xi, 0)` for `xi ~ N(0,1)`. Both
+`clamped_gaussian` and the older checkpoint label `gaussian_abs` refer to
+this rule. A negative draw contributes radius zero. Global queries come from
+the normalized bounding box with 30% padding. `models.py` computes the SIREN
+input gradient analytically.
 
-Before constructing a large score cache, estimate K values for 98% and 99%
-Gaussian kernel mass:
+Before building a large score cache, estimate the K values for 98% and 99%
+of the Gaussian kernel mass.
 
 ```bash
 python 01_lowdim_sgr/code/plan_gaussian_knn.py \
@@ -38,19 +37,18 @@ python 01_lowdim_sgr/code/plan_gaussian_knn.py \
 ```
 
 `reconstruct.py` evaluates the field on a `360^3` grid over the physical input
-bounding box with 10% padding on each side. Marching cubes extracts level zero;
-all connected components are retained.
+bounding box with 10% padding on each side. Marching cubes extracts every
+connected component at level zero.
 
-The generic workflow builds its score cache from the supplied point cloud.
-The generic `main.py --score-cache-pt` interface accepts validated version-4
-input-cloud caches. The selected paper checkpoints record older dense-support
-caches, which are not included and are not directly accepted by that interface.
-The bundled workflow therefore supports re-evaluation of selected paper models,
-while exact selected-model retraining needs the original dense support and a
-matching cache contract.
+By default, `main.py` builds the score cache from the input cloud. To reuse
+one, pass a validated version-4 input-cloud cache with `--score-cache-pt`.
+The selected paper checkpoints use an older cache format and can be
+re-evaluated directly. Retraining them requires the original dense score
+support and a trainer that reads its cache format. Those caches are
+unavailable in this release.
 
 `reconstruct_lowdim_benchmark.py` runs extraction for all 27 selected checkpoints
 using their recorded `360^3`, 10%-padded domains.
 
-See the root [`README.md`](../README.md) for commands and
-[`docs/REPRODUCIBILITY.md`](../docs/REPRODUCIBILITY.md) for supported claims.
+For commands and data requirements, see the [quick start](../README.md) and
+[reproduction guide](../docs/REPRODUCIBILITY.md).

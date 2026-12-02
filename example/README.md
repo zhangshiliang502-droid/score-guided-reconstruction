@@ -1,7 +1,7 @@
 # Paper experiments
 
-This directory contains frozen experiment records. Executable method code
-remains in the numbered source directories at the repository root.
+This directory holds the paper's experiment records. The numbered
+directories at the repository root contain the training and evaluation code.
 
 ## Three-dimensional results
 
@@ -18,11 +18,12 @@ example_<dataset>/
     └── reconstruction/{zero_mesh.npz,stats.json}
 ```
 
-Configurations record normalization, score support, optimization and mesh
-extraction. Reference records identify independent evaluation geometry.
-Checkpoints, meshes and the 54 input clouds and reference meshes are
-distributed through Git LFS. The inputs are stored under
-[`datasets/`](../datasets/README.md); use the repository root as `--asset-root`.
+Each configuration records the normalization, score support, optimization and
+mesh extraction settings. Its reference record identifies the independent
+geometry used for evaluation. Git LFS holds the checkpoints, reconstructed
+meshes and 54 evaluation files (27 input clouds and 27 reference meshes).
+Use the repository root as `--asset-root`. The inputs are listed in the
+[dataset index](../datasets/README.md).
 
 Aggregate SGR--DWG results are under `lowdim/summary/`.
 
@@ -44,5 +45,5 @@ python tools/reproduce_highdim.py --examples example_6d --dry-run
 python tools/reproduce_highdim.py --examples example_6d --device cuda
 ```
 
-See [`lowdim/README.md`](lowdim/README.md) and
-[`highdim/README.md`](highdim/README.md) for record-specific details.
+The [3D results](lowdim/README.md) and [high-dimensional examples](highdim/README.md)
+describe the records for each benchmark.

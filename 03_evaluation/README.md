@@ -1,14 +1,15 @@
 # Evaluation
 
-Evaluation is independent of training and does not modify model checkpoints.
+The evaluation scripts run separately from training and read checkpoints
+without modifying them.
 
 ## Three-dimensional metrics
 
-`evaluate_lowdim_reconstruction.py` reports:
+`evaluate_lowdim_reconstruction.py` reports three metrics.
 
-- point-to-surface RMSE from one million independent reference samples;
-- squared bidirectional Chamfer distance from one million samples per surface;
-- ghost-component count and area ratio on the complete extracted mesh.
+- Point-to-surface RMSE from one million independent reference samples.
+- Squared bidirectional Chamfer distance from one million samples per surface.
+- Ghost-component count and area ratio on the complete extracted mesh.
 
 The ghost threshold is three times the median eighth-nearest-neighbor spacing
 of the complete input cloud. All distances use the saved training
@@ -17,7 +18,7 @@ normalization.
 ## High-dimensional metrics
 
 `evaluate_highdim_reconstruction.py` projects 100,000 input points and evaluates
-250,000 retained reconstruction points in the formal paper protocol. A point
+250,000 retained reconstruction points for the paper benchmark. A point
 is a ghost when its reference distance is strictly greater than three times
 the median eighth-nearest-neighbor spacing of the configured reference sample.
 
@@ -34,5 +35,4 @@ architecture, loss or projection settings disagree with the configuration.
 | `generate_analytic_reference_meshes.py` | Generate independent analytic 3D references |
 | `evaluate_highdim_reconstruction.py` | Evaluate a high-dimensional zero set |
 
-Executable paper workflows are in
-[`docs/REPRODUCIBILITY.md`](../docs/REPRODUCIBILITY.md).
+For benchmark commands, see [docs/REPRODUCIBILITY.md](../docs/REPRODUCIBILITY.md).

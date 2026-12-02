@@ -1,10 +1,9 @@
 # Exact three-dimensional paper inputs
 
-This directory contains the 27 input point clouds and 27 independent reference
-meshes used to evaluate the retained paper results. All 54 data files are stored
-through Git LFS, with a total uncompressed size of 374,165,288 bytes (about 374 MB).
+The 3D paper evaluations use 27 input point clouds and 27 independent reference
+meshes. The 54 files total 374,165,288 bytes (about 374 MB) uncompressed.
 
-From the repository root:
+Fetch them with Git LFS and check their hashes from the repository root.
 
 ```bash
 git lfs install
@@ -12,10 +11,10 @@ git lfs pull
 python tools/validate_release.py --profile lowdim-evaluation --asset-root .
 ```
 
-Use `--asset-root .` for the evaluation commands in the root README. Exact
-sizes, SHA-256 digests and source groups are recorded in
-[evaluation_assets.json](../example/lowdim/evaluation_assets.json). Data files
-are kept byte-for-byte identical to this manifest, including CSV line endings.
+Use `--asset-root .` for the evaluation commands in the root README.
+The hashes cover the original bytes, including CSV line endings. For file
+sizes, SHA-256 digests and source groups, see the
+[asset manifest](../example/lowdim/evaluation_assets.json).
 
 ## Dataset index
 
@@ -54,7 +53,7 @@ are kept byte-for-byte identical to this manifest, including CSV line endings.
 The source groups are ABC v00 OBJ chunk 0000 (20 datasets), the Stanford 3D
 Scanning Repository (Bunny and Armadillo), Open3D MonkeyModel, repository
 analytic geometry (Sphere, CV2Radial and FlowerPetal), and author-supplied Knot
-geometry. Official source links and applicable use notices are retained in
+geometry. For source links and terms of use, see
 [DATA_LAYOUT.md](../docs/DATA_LAYOUT.md) and [ARTIFACTS.md](../ARTIFACTS.md).
 
 These files are research inputs. The source-code MIT license does not grant

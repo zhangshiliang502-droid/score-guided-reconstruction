@@ -11,10 +11,9 @@ The benchmark contains six codimension-one manifolds:
 | `example_10d` | 10 / 9 | `S^4 x S^5` |
 | `example_12d` | 12 / 11 | `S^5 x S^6` |
 
-Each directory contains the analytic definition, a complete training and
-evaluation configuration, and a compact result summary. Analytic expressions
-are used only for data generation and final evaluation; model fitting receives
-sampled point clouds only.
+Each example includes its analytic definition, training and evaluation
+configuration, and result summary. The generator and final evaluator use the
+analytic expression. Model fitting uses only the sampled point cloud.
 
 ```bash
 python tools/reproduce_highdim.py --examples example_4d --dry-run

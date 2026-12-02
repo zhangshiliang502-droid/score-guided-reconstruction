@@ -1,39 +1,37 @@
 # Empirical score versus trained score at small noise scales
 
-This experiment compares the empirical Gaussian-weighted KNN score used by
-the low-dimensional method with direct and conservative energy-based DSM
-networks. Bunny, Gargoyle, and Flower provide the real-shape comparison, and
-the unit sphere provides an analytic sanity check.
+The 3D method uses an empirical Gaussian-weighted KNN score. Here it is
+compared with direct DSM and conservative energy-based DSM on Bunny,
+Gargoyle and Flower. On the unit sphere, the exact score is known.
 
-These are supplementary experiments, separate from the manuscript's main
-27-shape reconstruction benchmark and Tables 1--4. The sphere report writes
+These experiments supplement the paper's 27-shape reconstruction benchmark
+and fall outside Tables 1–4. The sphere report writes
 `results/sphere/table_sphere_score_comparison.tex`.
 
 ## Real-shape validation
 
-All geometries use the same normalization as the reconstruction code: subtract
-the float32 point-cloud mean and divide by the maximum centered radius. Bunny
-and Flower are sampled area-uniformly from their reference meshes. Gargoyle is
-sampled continuously from local tangent patches fitted to its oriented scan,
-because the available reference is an oriented point set rather than a closed
-triangle mesh.
+For every shape, the sampler subtracts the float32 point-cloud mean and
+divides by the maximum centered radius, as in the reconstruction code. It
+samples Bunny and Flower uniformly by area on their reference meshes. The
+Gargoyle reference is an oriented scan with no closed triangle mesh, so the
+sampler draws points continuously from local tangent patches fitted to the
+scan.
 
-For every shape, the empirical estimator uses a fixed 40M-point clean support
-and an automatically selected KNN size that retains 99% of the local Gaussian
-mass with a safety margin. Each trained baseline uses the same clean
-distribution, a four-block 256-wide residual MLP, batch size 4,096, and 30,000
-updates (122.88M noisy examples per model). Separate models are trained at
-`sigma = 0.01`, `0.005`, and `0.002`; trained values are mean ± sample standard
-deviation over seeds `20260828`, `20260829`, and `20260830`. This gives 54
-trained models in total.
+For each shape the empirical estimator uses a fixed set of 40M clean support
+points. It chooses the number of neighbors automatically to retain 99% of the
+local Gaussian mass with a safety margin. Both DSM baselines sample the same
+clean distribution and train a four-block, 256-wide residual MLP for 30,000
+updates with batches of 4,096 (122.88M noisy examples per model). Training
+uses a separate model for each noise scale (`sigma = 0.01`, `0.005`, `0.002`)
+and seed (`20260828`, `20260829`, `20260830`), for 54 models across the three
+shapes. DSM results report the mean ± sample standard deviation across seeds.
 
 ## Real-shape small-noise result
 
-The table below reports the main geometric quantities at `sigma = 0.002`.
-Surface residual is the mean distance to an independent 2M-point reference
-after one score-based denoising step, divided by `sigma`. The normal-slope ratio
-measures the restoring slope over normal offsets in `[-sigma, sigma]`; one is
-ideal.
+At `sigma = 0.002`, the surface residual is the mean distance to an independent
+2M-point reference after one score-based denoising step, divided by `sigma`.
+The normal-slope ratio measures the restoring slope over offsets in
+`[-sigma, sigma]` along the normal. Its ideal value is one.
 
 | Shape | Score estimator | Surface residual / `sigma` ↓ | Normal-slope ratio → 1 |
 |:---|:---|---:|---:|
@@ -47,32 +45,26 @@ ideal.
 |  | Direct DSM | 1.0197 ± 0.0003 | 0.0019 ± 0.0003 |
 |  | Energy DSM | 1.0192 ± 0.0008 | 0.0021 ± 0.0013 |
 
-At `sigma = 0.002`, empirical KNN reduces the one-step surface residual by
-approximately 50%--56% relative to the trained estimators on all three shapes.
-The normal profile identifies the mechanism: the empirical field retains a
-near-unit restoring slope, while the learned fields become strongly
-over-smoothed, and almost completely collapse on Flower. The same ordering is
-already present at `sigma = 0.005` and `0.01`, but the gap widens as the noise
-scale decreases.
+At `sigma = 0.002`, the one-step surface residual for empirical KNN is about
+50%–56% lower than for the trained estimators on all three shapes. The
+empirical field retains a near-unit restoring slope. Both learned fields
+smooth out the normal transition, with slopes close to zero on Flower.
+Empirical KNN also has lower residuals at `sigma = 0.005` and `0.01`. The
+gap grows as the noise scale decreases.
 
 ![One-step surface residual](results/real_shapes/figure_real_shapes_surface.png)
 
 ![Normal-slope ratio](results/real_shapes/figure_real_shapes_slope.png)
 
-The retained real-shape measurements are provided as:
+### Result files
 
-- [`table_real_shapes.tex`](results/real_shapes/table_real_shapes.tex):
-  LaTeX table covering all shapes, methods, and noise scales.
-- [`summary.csv`](results/real_shapes/summary.csv) and
-  [`per_run.csv`](results/real_shapes/per_run.csv): aggregate and seed-level
-  measurements.
-- [`normal_profiles.csv`](results/real_shapes/normal_profiles.csv): measured
-  normal score profiles.
-- [`protocol.json`](results/real_shapes/protocol.json): data hashes, sampling
-  rules, seeds, model settings, and evaluated KNN sizes.
-- [`training_trace_summary.csv`](results/real_shapes/training_trace_summary.csv)
-  and [`training_logs/`](results/real_shapes/training_logs/): compact
-  optimization evidence for all 54 trained models.
+- A [LaTeX table for all shapes, methods and noise scales](results/real_shapes/table_real_shapes.tex).
+- [Aggregate measurements](results/real_shapes/summary.csv) and
+  [measurements by seed](results/real_shapes/per_run.csv).
+- [Measured normal score profiles](results/real_shapes/normal_profiles.csv).
+- The [sampling rules, file hashes, seeds, model settings and KNN sizes](results/real_shapes/protocol.json).
+- A [training summary](results/real_shapes/training_trace_summary.csv) and
+  [optimization logs for all 54 models](results/real_shapes/training_logs/).
 
 ## Reproduce the real-shape comparison
 
@@ -86,14 +78,13 @@ Fetch the bundled inputs with `git lfs pull`.
 The launcher uses the repository root as `ASSET_ROOT` and
 accepts any subset of `bunny`, `gargoyle` and `flower` through `DATASETS`.
 
-The Bunny experiment uses bundled inputs. Gargoyle requires an additional
-normalization point cloud and oriented scan. Exact replay of the retained
-Flower experiment uses an additional reference mesh. Their required hashes
-and acquisition details are listed in [`assets/README.md`](assets/README.md).
-The retained input identities are also recorded in
-[`protocol.json`](results/real_shapes/protocol.json).
+The bundled inputs suffice for Bunny. Gargoyle also needs a normalization
+cloud and an oriented scan. Repeating the reported Flower run requires its
+original reference mesh. See the [input requirements](assets/README.md) for
+acquisition details and hashes, and the [protocol](results/real_shapes/protocol.json)
+for the files used in the reported runs.
 
-From the repository root, a Bunny-only run is:
+To run Bunny on one GPU, start at the repository root.
 
 ```bash
 cd experiments/empirical_vs_trained_small_sigma
@@ -113,18 +104,17 @@ OUTPUT_ROOT=outputs/real_shapes_30k \
 bash launch_real_shapes.sh
 ```
 
-The launcher prepares the fixed supports and independent references, trains
-all direct and energy DSM models, and finally writes the tables and figures.
-Checkpoints and the regenerable dense supports are excluded from Git.
-Relative `OUTPUT_ROOT` paths are resolved from the experiment directory.
+The launcher prepares fixed supports and independent references, trains the
+direct and energy DSM models, and writes the tables and figures. Git excludes
+the checkpoints and the dense supports that the launcher can regenerate.
+The launcher resolves relative `OUTPUT_ROOT` paths from the experiment directory.
 
 ## Analytic sphere control
 
-The unit-sphere experiment compares all estimators with the exact
-Gaussian-smoothed population score, avoiding any reference-surface
-approximation. Its code is in [`experiment.py`](experiment.py), its launcher is
-[`launch_server.sh`](launch_server.sh), and its retained outputs are under
-[`results/sphere/`](results/sphere/).
+On the unit sphere the Gaussian-smoothed population score has an analytic
+expression, so all estimators can be compared directly with the exact score.
+See the [experiment code](experiment.py), [launcher](launch_server.sh) and
+[sphere results](results/sphere/).
 
 From the experiment directory, run it on one GPU with:
 
@@ -136,11 +126,11 @@ Set `GPU_IDS="0 1 2 3"` to distribute training jobs across four GPUs.
 
 ## Reported quantities
 
-- `denoise_rmse_over_sigma`: RMSE to the paired clean sample after one score
-  step, divided by `sigma`.
-- `surface_mae_over_sigma`: mean distance to the independent surface reference
-  after one score step, divided by `sigma`.
-- `angle_mean_deg`: mean direction error against the paired clean displacement
-  where that displacement is at least `0.25 * sigma`.
-- `normal_slope_ratio`: fitted restoring slope over normalized normal offsets;
-  one is ideal and values below one indicate an over-smoothed normal transition.
+- `denoise_rmse_over_sigma` is the RMSE to the paired clean sample after one
+  score step, divided by `sigma`.
+- `surface_mae_over_sigma` is the mean distance to the independent surface
+  reference after one score step, divided by `sigma`.
+- `angle_mean_deg` is the mean direction error relative to the paired clean
+  displacement where that displacement is at least `0.25 * sigma`.
+- `normal_slope_ratio` is the fitted restoring slope over normalized normal
+  offsets. One is ideal. Values below one indicate an over-smoothed transition.

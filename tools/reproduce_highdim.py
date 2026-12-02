@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Run the configuration-driven high-dimensional paper pipeline.
+"""Run the high-dimensional paper experiments from their training configurations.
 
-The driver does not reimplement training, reconstruction, or evaluation.  It
-reads one or more released ``training.json`` files and invokes the public stage
-entry points with the recorded paper parameters.
+For each selected ``training.json``, call the data generation, training,
+reconstruction and evaluation scripts with the recorded parameters.
 """
 
 from __future__ import annotations
@@ -118,13 +117,13 @@ def validate_fixed_model_contract(
     configuration: Path,
     config: dict[str, Any],
 ) -> None:
-    """Ensure configuration choices match constants fixed in the public code."""
+    """Check the configuration against the fixed model, loss and evaluation settings."""
     energy = config["energy_training"]
     sgr = config["sgr_training"]
     evaluation = config["evaluation"]
 
     if float(energy["sigma"]) != 0.01:
-        raise ValueError(f"{configuration}: public Energy pipeline fixes sigma=0.01")
+        raise ValueError(f"{configuration}: Energy training requires sigma=0.01")
     if int(energy["hidden_dim"]) != 256 or int(energy["num_blocks"]) != 4:
         raise ValueError(f"{configuration}: Energy architecture/code mismatch")
     if str(sgr["model"]) != "SIREN 128x4 omega0=20":

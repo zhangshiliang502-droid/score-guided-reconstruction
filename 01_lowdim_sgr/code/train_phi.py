@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Train the paper's low-dimensional SGR model with its single fixed loss."""
+"""Fit the 3D SGR implicit field with the paper's fixed loss."""
 
 from __future__ import annotations
 
@@ -126,7 +126,7 @@ def load_score_cache(
     contract_version = int(meta.get("cache_contract_version", -1))
     if contract_version != CACHE_CONTRACT_VERSION:
         raise ValueError(
-            f"Formal training requires score-cache contract v{CACHE_CONTRACT_VERSION}, "
+            f"Expected score-cache format v{CACHE_CONTRACT_VERSION}, "
             f"got v{contract_version}"
         )
     if str(meta.get("local_base_source")) != "point_cloud":
@@ -185,13 +185,13 @@ def fixed_sgr_loss(
     lambda_global: float,
     create_graph: bool,
 ) -> dict[str, torch.Tensor]:
-    """Compute the only formal low-dimensional loss.
+    """Compute the 3D score-pull and exterior direction loss.
 
     L = 1000 E||Phi grad(Phi)/||grad(Phi)|| + sigma^2 score||^2
         + lambda_global E[1-cos(-grad(Phi^2), score)].
 
-    ``target_pull_norm`` stores ``-sigma^2 score``; therefore the local
-    residual is ``predicted_pull - target_pull_norm``.
+    The local residual is ``predicted_pull - target_pull_norm`` because the
+    cache stores ``-sigma^2 score`` as ``target_pull_norm``.
     """
 
     q = local_batch["q_norm"]
@@ -278,7 +278,7 @@ def save_checkpoint(
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Train the fixed low-dimensional SGR loss.")
+    parser = argparse.ArgumentParser(description="Fit the 3D implicit field with the fixed SGR loss.")
     parser.add_argument("--point-cloud", required=True)
     parser.add_argument("--score-cache-pt", required=True)
     parser.add_argument("--out", required=True, help="Best checkpoint path.")
@@ -346,7 +346,7 @@ def build_optimizer(
     args: argparse.Namespace,
     device: torch.device,
 ) -> torch.optim.Optimizer:
-    """Use the recorded fused CUDA optimizer and a compatible CPU fallback."""
+    """Use fused AdamW on CUDA and standard AdamW on CPU."""
     use_fused = bool(FUSED_OPTIMIZER and device.type == "cuda")
     try:
         return torch.optim.AdamW(
@@ -376,7 +376,7 @@ def checkpoint_metadata(
     gradient_evaluator: torch.nn.Module | None,
     device: torch.device,
 ) -> dict[str, Any]:
-    """Freeze every data, model, cache, and loss convention in the checkpoint."""
+    """Record the data, model, score cache and loss settings in the checkpoint."""
     score_type = str(
         cache_meta.get("score_cache_type", "input_point_cloud_knn_empirical")
     )

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Measure SGR and DWG with one independent-mesh, normalized 10% protocol."""
+"""Compare SGR and DWG using independent reference meshes and training
+normalization. Both methods use 10% padding around the input bounding box.
+"""
 
 from __future__ import annotations
 
@@ -104,10 +106,10 @@ def markdown(rows: list[dict[str, Any]]) -> str:
         "# Unified 10% low-dimensional comparison",
         "",
         (
-            "Both methods use a 360³ grid over their input point-cloud bounding "
-            "box padded by 10% of each coordinate span on each side. RMSE and "
-            "Chamfer use independent reference-mesh samples and the released "
-            "training normalization; ghost spacing uses the complete input cloud."
+            "Both methods use a 360³ grid over the input point cloud's bounding "
+            "box, with 10% of each coordinate span added on each side. RMSE and "
+            "Chamfer use independent reference-mesh samples and the saved training "
+            "normalization. The ghost threshold uses spacing from the full input cloud."
         ),
         "",
         (

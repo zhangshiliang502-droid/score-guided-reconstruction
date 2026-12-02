@@ -3,15 +3,14 @@
 Official implementation of *Potential Learning from Diffusion-Model Scores
 for Implicit Manifold Reconstruction*.
 
-The method learns a scalar implicit field `Phi` from an unorganized point cloud,
-with the associated nonnegative potential `H = Phi^2 / 2`. It represents the
-target codimension-one manifold by the zero level set `Phi = 0`. The
-three-dimensional pipeline returns a triangular mesh; the high-dimensional
-pipeline returns a zero-set point cloud.
+SGR fits a scalar implicit field `Phi` to an unorganized point cloud. The zero
+set `Phi = 0` represents the target codimension-one manifold and is also the
+zero set of the nonnegative potential `H = Phi^2 / 2`. In three dimensions SGR
+extracts a triangle mesh. In higher dimensions it returns points on the zero set.
 
 ## Get the code and data
 
-Install Git and Git LFS, then clone the repository:
+Install Git and Git LFS, then clone the repository and fetch the data.
 
 ```bash
 git lfs install
@@ -20,33 +19,29 @@ cd score-guided-reconstruction
 git lfs pull
 ```
 
-Run the commands below from this repository root. The complete LFS download
-is about 615 MB: 374 MB of evaluation inputs and 241 MB of retained results.
+Run the remaining commands from the repository root. The full Git LFS download
+is about 615 MB (374 MB of evaluation inputs and 241 MB of results).
 
 ## Release contents
 
 | Component | Included |
 |---|---|
 | Method | Training, reconstruction and evaluation source code |
-| 3D experiments | 27 configurations, selected checkpoints, meshes and metrics |
+| 3D experiments | 27 configurations and their metrics, with selected checkpoints and meshes in Git LFS |
 | High-dimensional experiments | Six analytic definitions, configurations and summaries |
-| Paper tables | Retained SGR and SGR--DWG comparison tables |
+| Paper tables | SGR results and comparisons with DWG |
 | 3D evaluation inputs | 27 input clouds and 27 reference meshes in `datasets/`, via Git LFS |
 
-Selected checkpoints, meshes and the 54 evaluation inputs are stored with Git
-LFS. Their exact input identities are listed in
-`example/lowdim/evaluation_assets.json`. Exact retraining of the selected 3D
-checkpoints requires dense score support that is not included.
-
-All 27 retained 3D experiments were trained with a budget of 100,000 updates.
-The selected checkpoint step recorded in each summary may be earlier because
-checkpoints were retained during the corresponding 100,000-update run.
+Each of the 27 selected 3D checkpoints comes from a run with a budget of
+100,000 updates. The run summary gives the selected step, which can be earlier
+than the final update. Exact retraining requires the original dense score
+support, which is unavailable in this release.
 
 ## Data access
 
-The exact 27 input point clouds and 27 independent reference meshes used for
-the retained 3D evaluations are included under [`datasets/`](datasets/README.md).
-From the repository root, download the LFS objects and verify every input:
+Each 3D case has one input point cloud and one independent reference mesh.
+The validator checks all 54 files against their recorded sizes and SHA-256
+hashes. See the [dataset index](datasets/README.md).
 
 ```bash
 git lfs install
@@ -54,24 +49,20 @@ git lfs pull
 python tools/validate_release.py --profile lowdim-evaluation --asset-root .
 ```
 
-The input bundle is 374,165,288 bytes (about 374 MB), in addition to the
-retained model and reconstruction files. Original upstream sources include
+The evaluation inputs alone total 374,165,288 bytes. Geometry sources include
 the [ABC Dataset](https://deep-geometry.github.io/abc-dataset/),
 the [Stanford 3D Scanning Repository](https://graphics.stanford.edu/data/3Dscanrep/)
 and the [Open3D MonkeyModel](https://www.open3d.org/docs/release/python_api/open3d.data.MonkeyModel.html).
-Exact paper-file identities and the asset-root layout are recorded in
-[`example/lowdim/evaluation_assets.json`](example/lowdim/evaluation_assets.json).
-Analytic reference meshes can be generated with
-[`03_evaluation/generate_analytic_reference_meshes.py`](03_evaluation/generate_analytic_reference_meshes.py).
-Source attribution and use of the supplied data, checkpoints and reconstructed
-meshes are described in
-[`ARTIFACTS.md`](ARTIFACTS.md).
+The [asset manifest](example/lowdim/evaluation_assets.json) lists paths and
+hashes. To regenerate the analytic reference meshes, use
+[generate_analytic_reference_meshes.py](03_evaluation/generate_analytic_reference_meshes.py).
+For attribution and terms covering data, checkpoints and meshes, see
+[ARTIFACTS.md](ARTIFACTS.md).
 
 ## Installation
 
-Python 3.10--3.12 and a 64-bit Linux server are supported. Full experiments
-require an NVIDIA GPU and a PyTorch build compatible with the server CUDA
-driver.
+Use Python 3.10–3.12 on a 64-bit Linux server. Full experiments require an
+NVIDIA GPU and a PyTorch build compatible with the server's CUDA driver.
 
 ```bash
 python -m venv .venv
@@ -82,7 +73,7 @@ python -m pip install -r requirements.txt
 python tools/validate_release.py --profile source
 ```
 
-A Conda specification is also provided:
+For a Conda environment, use the supplied environment file.
 
 ```bash
 conda env create -f environment.yml
@@ -112,9 +103,10 @@ python 01_lowdim_sgr/code/reconstruct.py \
   --device cuda
 ```
 
-The formal extractor uses a `360^3` grid over the input bounding box with 10%
-padding on each side and retains all connected components. For large score
-caches, use `01_lowdim_sgr/code/plan_gaussian_knn.py` to select KNN support.
+The extractor keeps every connected component of the zero set on a `360^3`
+grid. The grid covers the input bounding box plus 10% padding on each side.
+For large score caches, use `01_lowdim_sgr/code/plan_gaussian_knn.py` to
+choose the number of neighbors.
 
 ### High-dimensional point cloud
 
@@ -133,12 +125,12 @@ python 02_highdim_sgr/code/reconstruct.py \
   --device cuda
 ```
 
-Detailed commands for evaluation and paper reproduction are provided in
-[`docs/REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md).
+For evaluation and paper reproduction commands, see
+[docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md).
 
 ## Paper experiments
 
-The six analytic high-dimensional experiments require no external geometry:
+The six high-dimensional examples generate their own analytic data.
 
 ```bash
 python tools/reproduce_highdim.py --examples all --dry-run
@@ -148,7 +140,7 @@ python tools/reproduce_highdim.py \
   --device cuda
 ```
 
-To inspect or re-evaluate the retained 3D results:
+To inspect or re-evaluate the saved 3D results, run the validator and evaluator.
 
 ```bash
 git lfs pull
@@ -160,9 +152,9 @@ python 03_evaluation/evaluate_lowdim_benchmark.py \
   --asset-root .
 ```
 
-The supplementary small-noise comparison between empirical KNN and trained DSM
-scores, which is separate from the manuscript's Tables 1--4, is documented under
-[`experiments/empirical_vs_trained_small_sigma/`](experiments/empirical_vs_trained_small_sigma/).
+A supplementary experiment compares empirical KNN scores with trained DSM
+scores at small noise scales. The paper's Tables 1–4 cover the main benchmark.
+See the [small-noise experiment](experiments/empirical_vs_trained_small_sigma/).
 
 ## Repository map
 
@@ -178,25 +170,21 @@ scores, which is separate from the manuscript's Tables 1--4, is documented under
 
 ## Documentation
 
-- [`docs/REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md): supported claims and
-  executable paper workflows.
-- [`docs/PAPER_ALIGNMENT.md`](docs/PAPER_ALIGNMENT.md): manuscript-to-code mapping,
-  numerical checks and verification limits.
-- [`docs/DATA_LAYOUT.md`](docs/DATA_LAYOUT.md): evaluation inputs, provenance and
-  retained-result packaging.
-- [`docs/TESTED_ENVIRONMENTS.md`](docs/TESTED_ENVIRONMENTS.md): Linux server and
-  CI environments.
-- [`docs/VALIDATION.md`](docs/VALIDATION.md): validation commands and coverage.
-- [`01_lowdim_sgr/README.md`](01_lowdim_sgr/README.md) and
-  [`02_highdim_sgr/README.md`](02_highdim_sgr/README.md): implementation notes.
+- [Reproducing the paper experiments](docs/REPRODUCIBILITY.md)
+- [Manuscript formulas, table checks and their limits](docs/PAPER_ALIGNMENT.md)
+- [Evaluation data, sources and result packages](docs/DATA_LAYOUT.md)
+- [Linux server and CI environments](docs/TESTED_ENVIRONMENTS.md)
+- [Validation commands and coverage](docs/VALIDATION.md)
+- Implementation notes for [3D SGR](01_lowdim_sgr/README.md) and
+  [high-dimensional SGR](02_highdim_sgr/README.md)
 
-Seeds and protocol parameters are recorded, but bit-for-bit equality is not
-guaranteed across GPU, CUDA, PyTorch or scientific-library versions.
+The configurations record seeds and protocol parameters. Results can vary
+with the GPU and the versions of CUDA, PyTorch and scientific libraries.
 
 ## Citation
 
-GitHub-compatible citation metadata are provided in [`CITATION.cff`](CITATION.cff).
-The software release can also be cited as:
+GitHub reads the software citation from [CITATION.cff](CITATION.cff).
+The corresponding BibTeX entry is below.
 
 ```bibtex
 @software{zhang2026scoreguided,

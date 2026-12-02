@@ -2,10 +2,10 @@
 
 Bunny and FlowerPetal are sampled from their reference meshes. Gargoyle is
 sampled continuously from local tangent patches fitted to its oriented scan.
-Every trained model and the fixed empirical KNN estimator therefore see the
-same normalized surface distribution. Evaluation uses independent clean
-surface samples and known normal offsets; no sphere-specific analytic score is
-used in this experiment.
+The trained models and the fixed empirical KNN estimator use the same
+normalized surface distribution. The reference for these shapes comes from
+independent clean samples and known normal offsets. The analytic sphere
+score applies only to the separate sphere experiment.
 """
 
 from __future__ import annotations

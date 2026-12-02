@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Generate the six analytic high-dimensional paper training sets.
 
-The geometry is loaded from the ``analytic_expression.py`` adjacent to a paper
-configuration.  This keeps the exact reference equation in one place while
-adding the surface-area rejection sampler needed to reproduce the training
-arrays.
+Read each example's reference equation from its ``analytic_expression.py``.
+The surface-area rejection sampler uses that geometry to generate the
+training array.
 """
 
 from __future__ import annotations
@@ -394,7 +393,7 @@ def normalization_statistics(
     points: np.ndarray,
     batch_size: int,
 ) -> tuple[np.ndarray, float, np.ndarray, np.ndarray]:
-    # Match the training pipeline's float32 mean and scale contract exactly.
+    # Training computes both the mean and the scale in float32.
     mean = np.mean(points, axis=0, dtype=np.float32).astype(np.float32)
     low = np.full(points.shape[1], np.inf, dtype=np.float64)
     high = np.full(points.shape[1], -np.inf, dtype=np.float64)

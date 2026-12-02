@@ -1,9 +1,8 @@
 # Data availability
 
-This document describes the data and artifacts associated with *Potential
-Learning from Diffusion-Model Scores for Implicit Manifold Reconstruction*.
-The exact three-dimensional evaluation inputs are included through Git LFS;
-source provenance and applicable upstream terms remain attached to the data.
+Git LFS holds the 3D evaluation inputs for *Potential Learning from
+Diffusion-Model Scores for Implicit Manifold Reconstruction*. The source
+and use terms for each dataset are listed below.
 
 ## Availability summary
 
@@ -17,7 +16,8 @@ source provenance and applicable upstream terms remain attached to the data.
 
 ## Download and validate the 3D inputs
 
-From the repository root, retrieve all retained outputs and evaluation inputs:
+Run these commands from the repository root to fetch the saved outputs and
+check the evaluation inputs.
 
 ```bash
 git lfs install
@@ -25,17 +25,16 @@ git lfs pull
 python tools/validate_release.py --profile lowdim-evaluation --asset-root .
 ```
 
-The input bundle contains exactly 54 files, totaling 374,165,288 bytes (about
-374 MB), in addition to the retained checkpoints and reconstructions. A source
-clone without LFS downloads contains pointer text in place of the data files;
-the low-dimensional evaluation validator rejects these unresolved pointers.
+The 54 evaluation files total 374,165,288 bytes (about 374 MB), excluding
+checkpoints and reconstructions. Cloning without the LFS download leaves
+pointer files in the checkout. The validator rejects those pointers.
 
 Each of the 27 examples uses one complete input cloud and one independent
-reference mesh. The original relative paths, byte counts and SHA-256 digests
-are preserved in `example/lowdim/evaluation_assets.json`. A dataset-by-dataset
-file index is available in [`datasets/README.md`](../datasets/README.md).
+reference mesh. The asset manifest at `example/lowdim/evaluation_assets.json`
+lists their original relative paths, byte counts and SHA-256 hashes. For
+links by dataset, see the [dataset index](../datasets/README.md).
 
-The repository root is the asset root for the bundled data:
+For the bundled data, the asset root is the repository root.
 
 ```text
 <repository-root>/
@@ -52,17 +51,15 @@ The repository root is the asset root for the bundled data:
     └── source_meshes/
 ```
 
-For example, re-evaluate all retained SGR meshes with:
+To re-evaluate all saved SGR meshes, run the batch evaluator.
 
 ```bash
 python 03_evaluation/evaluate_lowdim_benchmark.py --asset-root .
 ```
 
-An existing external asset directory can still be supplied with
-`--asset-root /path/to/assets` if it contains the same `datasets/` layout and
-matches all 54 manifest hashes. Upstream geometry with different components
-or independently resampled points is not interchangeable with the frozen
-paper inputs.
+To use an external copy, pass `--asset-root /path/to/assets`. It must contain
+the same `datasets/` layout and match all 54 hashes. Selecting different
+upstream components or resampling the points changes the evaluation inputs.
 
 ## Source provenance and applicable terms
 
@@ -74,40 +71,36 @@ paper inputs.
 | Sphere, CV2Radial and FlowerPetal | [`generate_analytic_reference_meshes.py`](../03_evaluation/generate_analytic_reference_meshes.py) | Three analytic reference meshes and three exact training clouds | Repository-authored analytic code is covered by the repository license |
 | Knot | Author-supplied geometry | One reference mesh and one exact input cloud | This repository does not assert additional third-party rights |
 
-The data are research inputs. Their inclusion does not extend the source-code
-MIT license to third-party geometry; see [`ARTIFACTS.md`](../ARTIFACTS.md).
-The manifest records the source group for every file. To regenerate the
-identity record from the bundled inputs, run:
+Third-party geometry used in these experiments retains its original terms.
+The MIT license covers the repository's own code. See [ARTIFACTS.md](../ARTIFACTS.md).
+
+The manifest identifies the source group for every file. To rebuild it from
+the bundled inputs, run the manifest script.
 
 ```bash
 python tools/build_lowdim_asset_manifest.py --asset-root .
 ```
 
-The analytic reference meshes for Sphere, CV2Radial and FlowerPetal are also
-regenerable from the included source definitions. For exact paper evaluation,
-use the hash-verified versions already supplied through Git LFS.
+The included definitions generate reference meshes for Sphere, CV2Radial and
+FlowerPetal. For exact re-evaluation, use the hash-verified Git LFS copies.
 
 ## Dense 3D score support
 
-The generic 3D workflow constructs a Gaussian-KNN score cache from a supplied
-point cloud. The selected paper checkpoints instead used dense external score
-support. Those caches are not included in this repository or in the 54-file
-evaluation manifest.
-
-A compatible cache can be passed with `main.py --score-cache-pt`. Without the
-original cache or score-support samples, the release supports new-data
-training and exact retained-result evaluation, but not exact retraining of a
-selected 3D model.
+For a new point cloud, the 3D trainer builds a Gaussian-KNN score cache or
+reads a compatible cache with `main.py --score-cache-pt`. The 54 files in the
+evaluation manifest suffice to re-evaluate the saved results. Exact
+retraining of a selected paper model requires its original dense external
+cache or score-support samples. Neither is distributed here.
 
 ## Analytic high-dimensional data
 
-The six high-dimensional datasets are generated from the included analytic
-definitions and require no external geometry:
+The generator builds all six high-dimensional datasets from the supplied
+analytic definitions.
 
 ```bash
 python tools/reproduce_highdim.py --examples all --stages generate
 python tools/validate_release.py --profile highdim-data
 ```
 
-Generated arrays and metadata are excluded from Git and can be recreated from
-their frozen configurations and seeds.
+The generated arrays and metadata are excluded from Git. Rerun the generator
+with the recorded configurations and seeds to recreate them.

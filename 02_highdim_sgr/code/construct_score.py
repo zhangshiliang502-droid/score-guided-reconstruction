@@ -137,7 +137,7 @@ def payload(
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Train the single formal conservative Energy score at sigma=0.01."
+        description="Fit a conservative energy-based score at sigma=0.01."
     )
     parser.add_argument("--point-cloud", required=True)
     parser.add_argument("--normalization-meta", required=True)

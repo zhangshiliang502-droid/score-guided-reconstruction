@@ -22,10 +22,9 @@ responsible for complying with the terms of the corresponding source data.
 | Knot | Author-supplied source geometry; no additional rights are granted by this repository beyond rights held by the contributor |
 | Sphere, CV2Radial and FlowerPetal | Generated from repository-authored analytic definitions; the definitions themselves are covered by the MIT License |
 
-The manifest-identified reference geometry and author-generated training point
-clouds are included through Git LFS. Their exact file identities are recorded in
-`example/lowdim/evaluation_assets.json`; download information is provided in
-[`docs/DATA_LAYOUT.md`](docs/DATA_LAYOUT.md).
+Git LFS holds the reference geometry and the author-generated training point
+clouds. `example/lowdim/evaluation_assets.json` lists their paths, sizes and
+SHA-256 hashes. For download instructions, see [docs/DATA_LAYOUT.md](docs/DATA_LAYOUT.md).
 
 ## Evaluation records
 

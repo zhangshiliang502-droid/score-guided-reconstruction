@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Build the checksummed manifest for exact low-dimensional re-evaluation.
+"""List the input clouds and reference meshes for the 3D paper evaluations.
 
-The manifest records portable paths, sizes, SHA-256 values and source
-provenance for the exact input clouds and reference meshes distributed
-through Git LFS under datasets/.
+For each Git LFS file under datasets/ used in evaluation, record its relative
+path, byte count, SHA-256 hash and source.
 """
 
 from __future__ import annotations
@@ -103,40 +102,40 @@ def build_manifest(asset_root: Path) -> dict[str, Any]:
             "checkpoints and meshes"
         ),
         "asset_root_contract": (
-            "Each path is resolved under datasets/ relative to --asset-root."
+            "Paths start with datasets/ and are relative to --asset-root."
         ),
         "asset_count": len(assets),
         "total_bytes": sum(int(asset["bytes"]) for asset in assets),
         "sources": {
             "abc_v00_chunk_0000": {
                 "url": "https://deep-geometry.github.io/abc-dataset/",
-                "acquisition": "Run git lfs pull from the repository root. The exact manifest-identified inputs are included under datasets/; verify them with --profile lowdim-evaluation --asset-root .",
+                "acquisition": "From the repository root, run git lfs pull to fetch the files under datasets/. Check them with python tools/validate_release.py --profile lowdim-evaluation --asset-root .",
                 "distribution_status": "included-in-this-repository-via-git-lfs",
-                "note": "ABC v00 OBJ chunk 0000 is the upstream geometry source; the exact paper point clouds and selected components are paper preprocessing outputs identified by SHA-256 below."
+                "note": "The paper used components selected from ABC v00 OBJ chunk 0000 and point clouds sampled during preprocessing. The asset entries give the SHA-256 hash of each file."
             },
             "stanford_3d_scanning_repository": {
                 "url": "https://graphics.stanford.edu/data/3Dscanrep/",
-                "acquisition": "Run git lfs pull from the repository root. The exact manifest-identified inputs are included under datasets/; verify them with --profile lowdim-evaluation --asset-root .",
+                "acquisition": "From the repository root, run git lfs pull to fetch the files under datasets/. Check them with python tools/validate_release.py --profile lowdim-evaluation --asset-root .",
                 "distribution_status": "included-in-this-repository-via-git-lfs",
-                "note": "Upstream source for Bunny and Armadillo; exact paper samples are identified by SHA-256 below."
+                "note": "Bunny and Armadillo come from the Stanford 3D Scanning Repository. The asset entries give the SHA-256 hashes for the files used in the paper."
             },
             "open3d_monkey_model": {
                 "url": "https://www.open3d.org/docs/release/python_api/open3d.data.MonkeyModel.html",
-                "acquisition": "Run git lfs pull from the repository root. The exact manifest-identified inputs are included under datasets/; verify them with --profile lowdim-evaluation --asset-root .",
+                "acquisition": "From the repository root, run git lfs pull to fetch the files under datasets/. Check them with python tools/validate_release.py --profile lowdim-evaluation --asset-root .",
                 "distribution_status": "included-in-this-repository-via-git-lfs",
-                "note": "Upstream source for Monkey; exact paper samples are identified by SHA-256 below."
+                "note": "The Monkey geometry comes from Open3D MonkeyModel. The asset entries give the SHA-256 hashes for the files used in the paper."
             },
             "repository_analytic_geometry": {
                 "url": "https://github.com/zhangshiliang502-droid/score-guided-reconstruction/blob/main/03_evaluation/generate_analytic_reference_meshes.py",
-                "acquisition": "Run git lfs pull from the repository root. The exact manifest-identified inputs are included under datasets/; verify them with --profile lowdim-evaluation --asset-root .",
+                "acquisition": "From the repository root, run git lfs pull to fetch the files under datasets/. Check them with python tools/validate_release.py --profile lowdim-evaluation --asset-root .",
                 "distribution_status": "included-in-this-repository-via-git-lfs",
-                "note": "The exact analytic reference meshes and author-generated training clouds are included. The reference meshes can also be regenerated with the repository script."
+                "note": "The download includes the analytic reference meshes and author-generated training clouds. The linked script regenerates the reference meshes."
             },
             "author_supplied_geometry": {
                 "url": "https://github.com/zhangshiliang502-droid/score-guided-reconstruction/blob/main/docs/DATA_LAYOUT.md",
-                "acquisition": "Run git lfs pull from the repository root. The exact manifest-identified inputs are included under datasets/; verify them with --profile lowdim-evaluation --asset-root .",
+                "acquisition": "From the repository root, run git lfs pull to fetch the files under datasets/. Check them with python tools/validate_release.py --profile lowdim-evaluation --asset-root .",
                 "distribution_status": "included-in-this-repository-via-git-lfs",
-                "note": "The exact author-supplied Knot point cloud and reference mesh are included for reproducibility; their sizes and SHA-256 identities are recorded below."
+                "note": "The download includes the author-supplied Knot point cloud and reference mesh. The asset entries give the size and SHA-256 of both files."
             }
         },
         "assets": assets,
@@ -148,7 +147,7 @@ def main() -> None:
     parser.add_argument(
         "--asset-root",
         required=True,
-        help="Root against which public configuration paths such as datasets/... resolve.",
+        help="Directory containing datasets/ for the paths in the configurations.",
     )
     parser.add_argument("--output", default=str(DEFAULT_OUTPUT))
     args = parser.parse_args()

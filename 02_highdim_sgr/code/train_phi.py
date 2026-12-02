@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Train the formal high-dimensional Energy-SGR model with one fixed loss."""
+"""Fit the high-dimensional implicit field with the fixed Energy-SGR loss."""
 
 from __future__ import annotations
 
@@ -75,13 +75,13 @@ def load_energy_model(
         raise ValueError(f"Invalid Energy checkpoint: {checkpoint_path}")
     checkpoint_sigma = float(checkpoint.get("sigma", float("nan")))
     if not math.isclose(checkpoint_sigma, SIGMA, rel_tol=1e-7, abs_tol=1e-9):
-        raise ValueError(f"Formal Energy checkpoint must use sigma={SIGMA}, got {checkpoint_sigma}")
+        raise ValueError(f"Expected sigma={SIGMA} in the Energy checkpoint, got {checkpoint_sigma}")
     model_kwargs = checkpoint.get("energy_model_kwargs")
     if not isinstance(model_kwargs, dict) or int(model_kwargs.get("data_dim", -1)) != int(data_dim):
         raise ValueError("Energy checkpoint dimension does not match the hypersurface data")
     expected_model = {"time_dim": 64, "hidden_dim": 256, "num_blocks": 4}
     if any(int(model_kwargs.get(key, -1)) != value for key, value in expected_model.items()):
-        raise ValueError(f"Energy checkpoint must use the formal architecture {expected_model}")
+        raise ValueError(f"Expected Energy checkpoint architecture {expected_model}")
     if str(checkpoint.get("model_type")) != "constrained_energy_score":
         raise ValueError("Energy checkpoint has the wrong model type")
     if int(checkpoint.get("step", -1)) <= 0:
@@ -102,7 +102,7 @@ def load_energy_model(
         raise ValueError("Energy and SGR normalization scales do not match")
     state = checkpoint.get("model_ema")
     if not isinstance(state, dict):
-        raise ValueError("Formal Energy checkpoint must contain the EMA model state")
+        raise ValueError("The Energy checkpoint must contain the EMA model state")
     model = EnergyMLP(**model_kwargs).to(device)
     model.load_state_dict(state)
     model.eval()
@@ -145,7 +145,7 @@ def fixed_energy_sgr_loss(
     lambda_dir: float,
     create_graph: bool,
 ) -> dict[str, torch.Tensor]:
-    """Compute the only formal Energy-SGR loss.
+    """Compute the local score-pull and global direction terms of the Energy-SGR loss.
 
     Local samples use a random unit direction and a Gaussian radius
     clamped at zero with a configurable centre. The global term is
@@ -251,7 +251,7 @@ def save_checkpoint(
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Train the single formal high-dimensional Energy-SGR loss.")
+    parser = argparse.ArgumentParser(description="Fit the high-dimensional implicit field with the fixed Energy-SGR loss.")
     parser.add_argument("--point-cloud", required=True)
     parser.add_argument("--energy-checkpoint", required=True)
     parser.add_argument("--out", required=True, help="Best checkpoint path.")

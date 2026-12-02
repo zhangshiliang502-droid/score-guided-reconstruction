@@ -1,6 +1,6 @@
 # Unified 10% low-dimensional comparison
 
-Both methods use a 360³ grid over their input point-cloud bounding box padded by 10% of each coordinate span on each side. RMSE and Chamfer use independent reference-mesh samples and the released training normalization; ghost spacing uses the complete input cloud.
+Both methods use a 360³ grid over the input point cloud's bounding box, with 10% of each coordinate span added on each side. RMSE and Chamfer use independent reference-mesh samples and the saved training normalization. The ghost threshold uses spacing from the full input cloud.
 
 | Dataset | SGR RMSE | DWG RMSE | SGR Chamfer | DWG Chamfer | SGR comp./ghost | DWG comp./ghost | SGR ghost area (%) | DWG ghost area (%) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|

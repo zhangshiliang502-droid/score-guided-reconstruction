@@ -1,18 +1,13 @@
 #!/usr/bin/env python3
 """Estimate surface area from a point cloud and plan Gaussian-KNN truncation.
 
-The workflow is deliberately limited to a two-dimensional manifold embedded
-in three dimensions:
+For a two-dimensional surface in 3D, the planner estimates area from KNN
+radii at several scales. Given the number of support samples and Gaussian
+sigma, it estimates the K needed to reach the radii containing 98% and 99%
+of the tangent-plane Gaussian kernel mass.
 
-1. load a point cloud and estimate its surface area from multi-scale KNN
-   radii;
-2. accept the intended surface-support sample count and Gaussian sigma; and
-3. report the KNN sizes needed to reach beyond the radii containing 98% and
-   99% of the tangent-plane Gaussian kernel mass.
-
-Unless ``--no-normalize`` is passed, points are normalized exactly like the
-public low-dimensional SGR cache builder. Consequently, ``sigma`` is also
-interpreted in normalized coordinates.
+By default, points and sigma use the normalized coordinates of the 3D SGR
+cache builder. Pass ``--no-normalize`` to use input coordinates.
 """
 
 from __future__ import annotations
@@ -325,8 +320,8 @@ def estimate_surface_area_knn(
 
     For a locally planar Poisson sample, ``rho*pi*r_k^2`` has mean ``k``.
     Averaging ``pi*(n-1)*r_k^2/k`` over query points therefore estimates the
-    total surface area. Estimates at several neighborhood sizes expose the
-    sensitivity to noise, curvature, boundaries, and non-manifold structure.
+    total surface area. Comparing neighborhood sizes shows how noise,
+    curvature, boundaries and non-manifold structure affect the estimate.
     """
     values = np.asarray(points, dtype=np.float64)
     (
@@ -407,11 +402,10 @@ def compute_knn_requirement(
 ) -> GaussianKNNRequirement:
     """Compute a conservative K whose K-th neighbor reaches the mass radius.
 
-    Under uniform surface sampling, the count inside the target disk is
-    modeled as Poisson. We choose ``K`` so that
-    ``P[count_inside_radius <= K-1] >= coverage_confidence``. Thus the K-th
-    neighbor reaches at least the requested Gaussian-mass radius with the
-    stated confidence.
+    For uniform surface sampling, model the number of points inside the disk
+    as Poisson. Choosing ``K`` with
+    ``P[count_inside_radius <= K-1] >= coverage_confidence`` puts the K-th
+    neighbor at or beyond the target radius with the stated confidence.
     """
     area = float(surface_area)
     count = int(num_samples)

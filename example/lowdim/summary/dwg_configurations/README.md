@@ -1,18 +1,16 @@
 # DWG configurations for the unified 10% comparison
 
-[`configurations.csv`](configurations.csv) records the selected DWG settings
-used in the comparison. Each descriptive configuration identifier refers to
-the complete parameter row for one retained reconstruction.
-
-The identifier convention is:
+Each row of [configurations.csv](configurations.csv) gives the DWG parameters
+used for one reconstruction in the comparison. Its configuration ID has the
+following form.
 
 ```text
 dwg-<initialization>-<sample-count>-d<octree-depth>[-<distinguishing-option>]
 ```
 
-`gm` denotes Gauss-map initialization. `random` denotes random
-initialization. The suffixes `l10` and `l50` distinguish the recorded lambda
-parameter, while `area` denotes enabled area-weight computation.
+`gm` and `random` specify Gauss-map and random initialization, respectively.
+The suffixes `l10` and `l50` distinguish the recorded lambda values. The
+`area` suffix marks runs that computed area weights.
 
 ## Field definitions
 
@@ -37,5 +35,5 @@ parameter, while `area` denotes enabled area-weight computation.
 | `bbox_padding_fraction_per_side` | Fractional padding on each bounding-box side |
 
 All retained meshes use a final resolution of 360 and 10% padding on each
-side of the corresponding input bounding box. DWG is an external comparison
-method and is not implemented in this repository.
+side of the corresponding input bounding box. The comparison uses an
+external DWG implementation.

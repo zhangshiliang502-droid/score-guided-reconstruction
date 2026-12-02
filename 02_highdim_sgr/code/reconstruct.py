@@ -46,7 +46,7 @@ def load_points(path: Path, dimension: int) -> np.ndarray:
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Reconstruct the formal learned zero set from an arbitrary N-by-D point cloud."
+        description="Sample the learned zero set for an N-by-D point cloud."
     )
     parser.add_argument("--point-cloud", required=True)
     parser.add_argument("--checkpoint", required=True)

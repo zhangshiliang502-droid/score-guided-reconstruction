@@ -1,7 +1,7 @@
 # Three-dimensional paper results
 
-This directory contains 27 selected SGR results: 20 ABC geometries and seven
-named or synthetic surfaces.
+The 27 selected SGR results cover 20 ABC geometries and seven named or
+synthetic surfaces.
 
 | Record | Contents |
 |---|---|
@@ -13,22 +13,20 @@ named or synthetic surfaces.
 | `result/evaluation.json` | Full metric record |
 | `result/summary.json` | Compact paper result |
 
-Every retained experiment uses a 100,000-update training budget. The selected
-checkpoint may precede update 100,000 because checkpoints were retained during
-the corresponding run.
+All runs had a budget of 100,000 updates. The selected checkpoint may come
+from an earlier step in the run.
 
-Checkpoints, meshes and the 54 required input and reference files are
-distributed through Git LFS. The inputs are stored under
-[`datasets/`](../../datasets/README.md) and are identified in
-`evaluation_assets.json` by relative path, size and SHA-256. After
-`git lfs pull`, validate them from the repository root with:
+Git LFS holds the checkpoints, meshes and 54 evaluation inputs.
+`evaluation_assets.json` lists the relative path, size and SHA-256 for each
+file under [datasets/](../../datasets/README.md). After `git lfs pull`,
+run the validator from the repository root.
 
 ```bash
 python tools/validate_release.py --profile lowdim-evaluation --asset-root .
 ```
 
-The manifest supports exact re-evaluation; it does not include the dense score
-support required for exact selected-model retraining.
+The listed inputs suffice for exact re-evaluation. Retraining the selected
+models requires additional dense score support.
 
 Aggregate SGR--DWG results are in `summary/unified_bbox10/`, with selected DWG
 settings in `summary/dwg_configurations/`.

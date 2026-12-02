@@ -18,10 +18,10 @@ Thumbs.db
 /outputs/
 /dist/
 
-# Local data workspaces; the frozen paper inputs under datasets/ are versioned.
+# Local data. Paper inputs are tracked under datasets/.
 /data/
 
-# Local experiment workspaces; retain the paper ablation source and summaries.
+# Local experiments, except for the paper ablation code and results.
 /experiments/*
 !/experiments/empirical_vs_trained_small_sigma/
 !/experiments/empirical_vs_trained_small_sigma/**
@@ -37,13 +37,11 @@ Thumbs.db
 *.obj
 *.xyz
 
-# The 27 selected low-dimensional paper checkpoints and zero meshes are the
-# retained result bundle.  They are intentionally versioned through Git LFS;
-# all other training artifacts remain ignored by the broad rules above.
+# Keep the 27 selected 3D checkpoints and their zero meshes in Git LFS.
 !example/lowdim/example_*/result/implicit_function/best.pt
 !example/lowdim/example_*/result/reconstruction/zero_mesh.npz
 
-# The 54 manifest-identified paper inputs are retained through Git LFS.
+# Git LFS also tracks the 54 paper inputs listed in evaluation_assets.json.
 !/datasets/**/*.obj
 !/datasets/**/*.ply
 !/datasets/**/*.npz

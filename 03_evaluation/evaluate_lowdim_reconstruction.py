@@ -1,18 +1,15 @@
 #!/usr/bin/env python3
 """Evaluate one low-dimensional reconstruction with the paper protocol.
 
-The script reports three quantities used in Tables 1--3:
+Table 1 uses point-to-surface fitting RMSE from one million independent
+reference-mesh samples. Table 2 uses squared bidirectional Chamfer L2 with
+deterministic held-out surface samples. Table 3 reports the ghost-component
+area ratio using the 3 x median 8-NN spacing threshold.
 
-* point-to-surface fitting RMSE from one million independent reference-mesh
-  samples;
-* squared bidirectional Chamfer L2 against deterministic held-out surface samples;
-* connected-component ghost area ratio using the 3 x median 8-NN threshold.
-
-Configuration paths are resolved through ``--asset-root``. Reconstructed
-``.npz`` meshes and all reference data are mapped through the training
-``data_mean``/``data_scale`` normalization before any distance metric is
-computed. The finite training-cloud RMSE is retained as a diagnostic, but it
-is not used as the paper Table 1 metric.
+Paths in the configuration are relative to ``--asset-root``. Before measuring
+distances, the evaluator normalizes reconstructed ``.npz`` meshes and all
+reference data with the training ``data_mean`` and ``data_scale``. It also
+reports RMSE on the finite training cloud as a separate diagnostic.
 """
 
 from __future__ import annotations
@@ -386,8 +383,7 @@ def normalized_samples(
         reconstruction_points - mean[None, :]
     ) / scale
 
-    # Tables 1 and 2: one million independent reference-mesh points and one
-    # million independently sampled reconstruction points.
+    # Tables 1 and 2 use one million independent samples from each mesh.
     raw_test, ground_truth_kind, ground_truth_source = heldout_points(
         setup.reference_config,
         setup.asset_root,
@@ -419,8 +415,8 @@ def distance_metrics(samples: NormalizedSamples) -> dict[str, Any]:
         np.mean(reconstruction_to_test**2) + np.mean(test_to_reconstruction**2)
     )
 
-    # Diagnostic only: this uses every released training point, whose count is
-    # generally below the one-million-point Table 1 contract.
+    # This diagnostic uses the full training cloud, which usually contains
+    # fewer than the one million reference samples used for Table 1.
     training_fit_distances = nearest(
         cKDTree(samples.reconstruction),
         samples.reference,

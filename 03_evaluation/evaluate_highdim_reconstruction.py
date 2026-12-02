@@ -1,13 +1,10 @@
 #!/usr/bin/env python3
 """Evaluate an extracted high-dimensional SGR zero-set point cloud.
 
-The evaluator is independent from reconstruction. It supports two reference
-modes:
-
-* ``input`` compares against the observed N-by-D point cloud and works for any
-  codimension-one dataset;
-* ``analytic`` additionally loads an optional experiment definition and uses
-  exact Newton projection to the known surface, matching the paper examples.
+Run this evaluator separately from reconstruction. For any codimension-one
+dataset, ``input`` mode uses the observed N-by-D cloud as the reference.
+For the paper examples, ``analytic`` mode also loads the experiment
+definition and applies Newton projection using the exact surface equation.
 """
 
 from __future__ import annotations
@@ -363,8 +360,8 @@ def project_input_to_learned_surface(
     convergence_ratio = accepted_count / len(normalized)
     if accepted_count != len(normalized):
         raise RuntimeError(
-            "Formal evaluation requires all sampled input points to converge to the "
-            f"learned zero set, but only {accepted_count}/{len(normalized)} converged"
+            "All sampled input projections must reach the learned zero set "
+            f"(only {accepted_count}/{len(normalized)} converged)"
         )
     return np.concatenate(distances), convergence_ratio
 
