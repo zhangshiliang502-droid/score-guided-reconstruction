@@ -43,10 +43,12 @@ at the precision printed in the paper.
 | 3: ghost components | 27 rows, both methods' component counts, ghost counts and area percentages | 162 |
 | 4: high-dimensional results | Six rows, RMSE, squared Chamfer and ghost ratio | 18 |
 
-The 27 SGR evaluation records and summaries match the aggregate table. Each
-checkpoint agrees with its recorded architecture, normalization, training
-seed, selected step, loss weight, score bandwidth and KNN size. SGR has
-lower RMSE in 24 cases and lower Chamfer distance in 23. The median DWG/SGR
+For all 27 cases, the SGR evaluation records and run summaries agree with
+the aggregate table at the precision shown. Each checkpoint matches the
+recorded architecture, normalization, training seed, selected step, loss
+weight, score bandwidth and KNN size.
+
+SGR has lower RMSE in 24 cases and lower Chamfer distance in 23. The median DWG/SGR
 ratios round to 1.270 for RMSE and 1.609 for Chamfer. All SGR ghost counts
 are zero. The DWG ghost areas round to 4.679% for CV2Radial and 18.386% for
 Sphere.

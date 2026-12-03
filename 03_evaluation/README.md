@@ -5,7 +5,8 @@ without modifying them.
 
 ## Three-dimensional metrics
 
-`evaluate_lowdim_reconstruction.py` reports three metrics.
+`evaluate_lowdim_reconstruction.py` measures surface error and identifies
+ghost components on each mesh.
 
 - Point-to-surface RMSE from one million independent reference samples.
 - Squared bidirectional Chamfer distance from one million samples per surface.
