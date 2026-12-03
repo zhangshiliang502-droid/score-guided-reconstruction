@@ -1,9 +1,5 @@
 # Data availability
 
-Git LFS holds the 3D evaluation inputs for *Potential Learning from
-Diffusion-Model Scores for Implicit Manifold Reconstruction*. The source
-and use terms for each dataset are listed below.
-
 ## Availability summary
 
 | Resource | Included | Access | Verification |
@@ -16,8 +12,7 @@ and use terms for each dataset are listed below.
 
 ## Download and validate the 3D inputs
 
-Run these commands from the repository root to fetch the saved outputs and
-check the evaluation inputs.
+Run from the repository root.
 
 ```bash
 git lfs install
@@ -51,7 +46,7 @@ For the bundled data, the asset root is the repository root.
     └── source_meshes/
 ```
 
-To re-evaluate all saved SGR meshes, run the batch evaluator.
+Re-evaluate all saved SGR meshes.
 
 ```bash
 python 03_evaluation/evaluate_lowdim_benchmark.py --asset-root .
@@ -74,8 +69,8 @@ upstream components or resampling the points changes the evaluation inputs.
 Third-party geometry used in these experiments retains its original terms.
 The MIT license covers the repository's own code. See [ARTIFACTS.md](../ARTIFACTS.md).
 
-After fetching the inputs, this command rebuilds the manifest from the files
-on disk and records the source group for each one.
+Rebuild the manifest, including each file's source group, after downloading
+the inputs.
 
 ```bash
 python tools/build_lowdim_asset_manifest.py --asset-root .
@@ -94,13 +89,10 @@ cache or score-support samples. Neither is distributed here.
 
 ## Analytic high-dimensional data
 
-The generator builds all six high-dimensional datasets from the supplied
-analytic definitions.
-
 ```bash
 python tools/reproduce_highdim.py --examples all --stages generate
 python tools/validate_release.py --profile highdim-data
 ```
 
-The generated arrays and metadata are excluded from Git. Rerun the generator
-with the recorded configurations and seeds to recreate them.
+The generator uses the six analytic definitions, configurations and recorded
+seeds. Git excludes the generated arrays and metadata.

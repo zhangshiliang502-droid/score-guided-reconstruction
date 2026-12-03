@@ -17,8 +17,6 @@ nvidia-smi
 python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available())"
 ```
 
-The NVIDIA driver, CUDA runtime and PyTorch build must be mutually compatible.
-
 ## CI validation matrix
 
 The small-noise experiment's reporting dependencies, pandas and Matplotlib,
@@ -39,6 +37,5 @@ python tools/smoke_test_lowdim.py
 python tools/reproduce_highdim.py --examples all --dry-run
 ```
 
-A passing workflow covers that commit on hosted Ubuntu. Measuring production
-CUDA performance requires a separate GPU run. For the paper's numerical
-results and configurations, see [example/](../example/README.md).
+Measure CUDA performance on the target GPU. See
+[example/](../example/README.md) for results and configurations.

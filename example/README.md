@@ -1,7 +1,7 @@
 # Paper experiments
 
-This directory holds the paper's experiment records. The numbered
-directories at the repository root contain the training and evaluation code.
+The numbered directories at the repository root contain the training and
+evaluation code.
 
 ## Three-dimensional results
 
@@ -38,9 +38,6 @@ example_<D>d/
 ├── config/training.json
 └── result/summary.json
 ```
-
-The first command previews the 6D experiment. The second runs it with
-`--device cuda`.
 
 ```bash
 python tools/reproduce_highdim.py --examples example_6d --dry-run

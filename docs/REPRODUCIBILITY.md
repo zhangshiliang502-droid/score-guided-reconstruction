@@ -44,8 +44,7 @@ The low-dimensional profile checks file size and SHA-256 against
 
 ## Analytic high-dimensional benchmark
 
-Each configuration specifies data generation, training, reconstruction and
-evaluation. The first command previews the 6D example. The second runs all six.
+Preview the 6D example or run all six configurations.
 
 ```bash
 python tools/reproduce_highdim.py \
@@ -58,10 +57,9 @@ python tools/reproduce_highdim.py \
   --device cuda
 ```
 
-The driver saves generated arrays beside each configuration and writes run
-outputs under the selected output root. It reuses completed stages. Use
-`--stages` to select any subset of `generate`, `train`, `reconstruct` and
-`evaluate`.
+The driver saves arrays beside each configuration and run outputs under
+`--output-root`. It reuses completed stages. Select stages with `--stages`
+(`generate`, `train`, `reconstruct`, `evaluate`).
 
 The six saved summaries match Table 4 of the manuscript. An independent
 check requires either the original checkpoints and reconstructed point sets
@@ -70,7 +68,7 @@ run using the commands above.
 
 ## Retained three-dimensional benchmark
 
-Fetch the selected checkpoints and meshes and check them locally.
+Fetch the checkpoints, meshes and 54 evaluation inputs.
 
 ```bash
 git lfs pull
@@ -85,9 +83,7 @@ python tools/install_paper_results.py \
   --archive /path/to/score-guided-reconstruction-results.zip
 ```
 
-The same `git lfs pull` downloads the 54 evaluation inputs under `datasets/`.
-Use the repository root as the asset root when checking the files and running
-the evaluator. See [DATA_LAYOUT.md](DATA_LAYOUT.md) for the expected layout.
+For the bundled [datasets](DATA_LAYOUT.md), use `--asset-root .`.
 
 ```bash
 python tools/validate_release.py \

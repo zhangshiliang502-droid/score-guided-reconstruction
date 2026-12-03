@@ -45,12 +45,10 @@ over offsets in `[-sigma, sigma]` along the normal. Its ideal value is one.
 |  | Direct DSM | 1.0197 ± 0.0003 | 0.0019 ± 0.0003 |
 |  | Energy DSM | 1.0192 ± 0.0008 | 0.0021 ± 0.0013 |
 
-Across these three shapes at `sigma = 0.002`, empirical KNN has about
-50%–56% lower one-step residuals than the trained estimators. Its restoring
-slope stays close to one. The trained fields have smoother normal transitions.
-On Flower their slope ratios are 0.0019 (direct DSM) and 0.0021 (energy DSM).
-Empirical KNN also has lower residuals at `sigma = 0.005` and `0.01`. The
-gap grows as the noise scale decreases.
+Empirical KNN has lower one-step residuals than both DSM estimators at all
+three noise scales. The gap grows as noise decreases, reaching 50%–56% at
+`sigma = 0.002`. The KNN slope stays close to one. The trained fields have
+smoother normal transitions.
 
 ![One-step surface residual](results/real_shapes/figure_real_shapes_surface.png)
 
@@ -58,13 +56,13 @@ gap grows as the noise scale decreases.
 
 ### Result files
 
-- A [LaTeX table for all shapes, methods and noise scales](results/real_shapes/table_real_shapes.tex).
+- [LaTeX table for all shapes, methods and noise scales](results/real_shapes/table_real_shapes.tex)
 - [Aggregate measurements](results/real_shapes/summary.csv) and
-  [measurements by seed](results/real_shapes/per_run.csv).
-- [Measured normal score profiles](results/real_shapes/normal_profiles.csv).
-- The [sampling rules, file hashes, seeds, model settings and KNN sizes](results/real_shapes/protocol.json).
-- A [training summary](results/real_shapes/training_trace_summary.csv) and
-  [optimization logs for all 54 models](results/real_shapes/training_logs/).
+  [measurements by seed](results/real_shapes/per_run.csv)
+- [Normal score profiles](results/real_shapes/normal_profiles.csv)
+- [Sampling rules, file hashes, seeds, model settings and KNN sizes](results/real_shapes/protocol.json)
+- [Training summary](results/real_shapes/training_trace_summary.csv) and
+  [optimization logs for all 54 models](results/real_shapes/training_logs/)
 
 ## Reproduce the real-shape comparison
 
@@ -111,8 +109,8 @@ the supports. Relative `OUTPUT_ROOT` paths start in the experiment directory.
 
 ## Analytic sphere control
 
-On the unit sphere the Gaussian-smoothed population score has an analytic
-expression, so all estimators can be compared directly with the exact score.
+On the unit sphere, each estimator can be compared with the analytic
+Gaussian-smoothed population score.
 See the [experiment code](experiment.py), [launcher](launch_server.sh) and
 [sphere results](results/sphere/).
 

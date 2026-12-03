@@ -1,8 +1,8 @@
 # Additional real-shape experiment inputs
 
 The root `datasets/` directory contains Bunny's input cloud and reference
-mesh and Flower's input cloud. The Gargoyle and Flower runs also need the
-files below. Only the oriented Gargoyle scan has a download link here.
+mesh and Flower's input cloud. Only the oriented Gargoyle scan has a
+download link here.
 The [experiment protocol](../results/real_shapes/protocol.json) records the
 input hashes for the reported measurements.
 
@@ -39,9 +39,8 @@ Expected SHA-256:
 cf7881065823ec0ec16ce17c46b98887d15eeb10755df43792a95a2bf5394efa
 ```
 
-The saved Gargoyle results can be inspected without the CSV. To repeat the
-run, supply the file matching this hash. Set `DATASETS=bunny` to run a case
-with all inputs bundled.
+Viewing the saved results requires no CSV. For a run with bundled inputs,
+set `DATASETS=bunny`.
 
 ## Flower reference mesh
 
@@ -52,9 +51,8 @@ Its expected SHA-256 is:
 274b9b53b08f3b772a555fe7138064dc1dff4c85d636012e4303f5cf9553f83c
 ```
 
-Repeating the reported Flower run requires the mesh matching this hash.
-The bundled Flower mesh has a different SHA-256. Set `FLOWER_SURFACE` to
-that mesh for a new run.
+For a new run, `FLOWER_SURFACE` can point to the bundled Flower mesh,
+which has a different hash.
 
 Source attribution and applicable upstream terms remain required for all
 external geometry.

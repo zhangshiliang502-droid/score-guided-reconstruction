@@ -10,7 +10,7 @@ extracts a triangle mesh. In higher dimensions it returns points on the zero set
 
 ## Get the code and data
 
-Install Git and Git LFS, then clone the repository and fetch the data.
+Install Git and Git LFS.
 
 ```bash
 git lfs install
@@ -32,32 +32,23 @@ is about 615 MB (374 MB of evaluation inputs and 241 MB of results).
 | Paper tables | SGR results and comparisons with DWG |
 | 3D evaluation inputs | 27 input clouds and 27 reference meshes in `datasets/`, via Git LFS |
 
-Each of the 27 selected 3D checkpoints comes from a run with a budget of
-100,000 updates. The run summary gives the selected step, which can be earlier
-than the final update. Exact retraining requires the original dense score
-support, which is unavailable in this release.
+Each 3D run had a budget of 100,000 updates. The selected checkpoint may
+precede the final update. See the run summary for its step. Exact retraining
+requires the original dense score support, which is unavailable here.
 
 ## Data access
 
-Each 3D case has one input point cloud and one independent reference mesh.
-The validator checks all 54 files against their recorded sizes and SHA-256
-hashes. See the [dataset index](datasets/README.md).
+The [dataset index](datasets/README.md) pairs each input cloud with its
+independent reference mesh. The validator checks the sizes and SHA-256 hashes
+of all 54 files (374,165,288 bytes) against the
+[asset manifest](example/lowdim/evaluation_assets.json).
 
-```bash
-git lfs install
-git lfs pull
-python tools/validate_release.py --profile lowdim-evaluation --asset-root .
-```
-
-The evaluation inputs alone total 374,165,288 bytes. Geometry sources include
+Geometry sources include
 the [ABC Dataset](https://deep-geometry.github.io/abc-dataset/),
 the [Stanford 3D Scanning Repository](https://graphics.stanford.edu/data/3Dscanrep/)
 and the [Open3D MonkeyModel](https://www.open3d.org/docs/release/python_api/open3d.data.MonkeyModel.html).
-The [asset manifest](example/lowdim/evaluation_assets.json) lists paths and
-hashes. To regenerate the analytic reference meshes, use
+To regenerate the analytic reference meshes, use
 [generate_analytic_reference_meshes.py](03_evaluation/generate_analytic_reference_meshes.py).
-For attribution and terms covering data, checkpoints and meshes, see
-[ARTIFACTS.md](ARTIFACTS.md).
 
 ## Installation
 
@@ -73,15 +64,12 @@ python -m pip install -r requirements.txt
 python tools/validate_release.py --profile source
 ```
 
-With Conda, create and activate the `score-guided-reconstruction` environment.
+Alternatively, use Conda.
 
 ```bash
 conda env create -f environment.yml
 conda activate score-guided-reconstruction
 ```
-
-See [`docs/TESTED_ENVIRONMENTS.md`](docs/TESTED_ENVIRONMENTS.md) for the
-supported software range, CI matrix and server checks.
 
 ## Quick start
 
@@ -125,9 +113,6 @@ python 02_highdim_sgr/code/reconstruct.py \
   --device cuda
 ```
 
-For evaluation and paper reproduction commands, see
-[docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md).
-
 ## Paper experiments
 
 The six high-dimensional examples generate their own analytic data.
@@ -153,9 +138,8 @@ python 03_evaluation/evaluate_lowdim_benchmark.py \
   --asset-root .
 ```
 
-A supplementary experiment compares empirical KNN scores with trained DSM
-scores at small noise scales. The paper's Tables 1–4 cover the main benchmark.
-See the [small-noise experiment](experiments/empirical_vs_trained_small_sigma/).
+The [small-noise experiment](experiments/empirical_vs_trained_small_sigma/)
+compares empirical KNN and trained DSM scores separately from Tables 1–4.
 
 ## Repository map
 
@@ -184,7 +168,7 @@ with the GPU and the versions of CUDA, PyTorch and scientific libraries.
 
 ## Citation
 
-GitHub reads the software citation from [CITATION.cff](CITATION.cff).
+[Software citation](CITATION.cff)
 
 ```bibtex
 @software{zhang2026scoreguided,
