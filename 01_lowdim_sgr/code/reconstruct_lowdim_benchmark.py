@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extract the 27 SGR checkpoints over their 10%-padded input domains."""
+"""Extract meshes from 27 SGR checkpoints with 10% padding around each input cloud."""
 
 from __future__ import annotations
 

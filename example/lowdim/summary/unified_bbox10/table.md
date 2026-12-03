@@ -1,6 +1,10 @@
-# Unified 10% low-dimensional comparison
+<a id="unified-10-low-dimensional-comparison"></a>
 
-Both methods use a 360³ grid over the input point cloud's bounding box, with 10% of each coordinate span added on each side. RMSE and Chamfer use independent reference-mesh samples and the saved training normalization. The ghost threshold uses spacing from the full input cloud.
+# 3D reconstruction with 10% bounding-box padding
+
+Score-Guided Reconstruction (SGR) and Diffusing Winding Gradients (DWG) use a 360³ grid. Each side of the input bounding box extends by 10% of the corresponding axis length.
+
+Root mean square error (RMSE) and squared Chamfer distance use independent reference-mesh samples and the saved training normalization. Lower values indicate smaller errors. In the comp./ghost columns, 2/1 means two connected components, one of them a ghost. The ghost threshold uses spacing in the full input cloud.
 
 | Dataset | SGR RMSE | DWG RMSE | SGR Chamfer | DWG Chamfer | SGR comp./ghost | DWG comp./ghost | SGR ghost area (%) | DWG ghost area (%) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|

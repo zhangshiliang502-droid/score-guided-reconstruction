@@ -63,7 +63,11 @@ def empirical_score_knn(
     workers: int,
     device: torch.device,
 ) -> np.ndarray:
-    """Evaluate the KNN-truncated empirical score from Section 6.3."""
+    """Estimate the score from the k nearest samples to each query.
+
+    Subtract the query from the Gaussian-weighted neighbor mean and divide
+    by sigma squared (Section 6.3).
+    """
 
     sigma_squared = np.float32(float(sigma) ** 2)
     output = np.empty_like(query, dtype=np.float32)
@@ -308,7 +312,7 @@ def build_cache(args: argparse.Namespace) -> None:
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Build the paper's Gaussian-KNN score cache from an [N,3] point cloud."
+        description="Cache score estimates from Gaussian-weighted neighbors in a 3D point cloud."
     )
     parser.add_argument("--point-cloud", required=True)
     parser.add_argument("--out-pt", required=True)

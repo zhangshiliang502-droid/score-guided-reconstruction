@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Re-evaluate all 27 released low-dimensional SGR meshes.
+"""Re-evaluate the 27 saved 3D SGR meshes.
 
-The command writes one ``result/evaluation.json`` per example and refreshes
-the evaluation block in each ``result/summary.json``. The retained aggregate
-comparison is generated separately by ``evaluate_lowdim_comparison.py``.
+Update result/evaluation.json and the evaluation fields in result/summary.json
+for each example. Use evaluate_lowdim_comparison.py to rebuild the comparison
+tables.
 """
 
 from __future__ import annotations

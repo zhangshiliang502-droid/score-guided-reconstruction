@@ -1,6 +1,8 @@
 # Analytic high-dimensional experiments
 
-The benchmark contains six codimension-one manifolds:
+Each surface has one fewer dimension than the space it lies in. In the
+topology column, `S^n` denotes an n-dimensional sphere, `T^n` an
+n-dimensional torus, and `x` a Cartesian product.
 
 | Example | Ambient / intrinsic dimension | Topology |
 |---|---:|---|

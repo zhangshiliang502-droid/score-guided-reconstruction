@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Generate the six analytic high-dimensional paper training sets.
+"""Sample a training point cloud from one of the six analytic hypersurfaces.
 
-Read each example's reference equation from its ``analytic_expression.py``.
+Read the reference equation from the example's analytic_expression.py.
 The surface-area rejection sampler uses that geometry to generate the
 training array.
 """

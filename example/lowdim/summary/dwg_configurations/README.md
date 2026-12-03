@@ -1,8 +1,10 @@
-# DWG configurations for the unified 10% comparison
+<a id="dwg-configurations-for-the-unified-10-comparison"></a>
 
-Each row of [configurations.csv](configurations.csv) gives the DWG parameters
-used for one reconstruction in the comparison. Its configuration ID has the
-following form.
+# DWG settings for 3D reconstruction with 10% bounding-box padding
+
+Each row of [configurations.csv](configurations.csv) lists the Diffusing
+Winding Gradients (DWG) settings for one dataset. The configuration ID
+encodes the initialization, sample count and octree depth.
 
 ```text
 dwg-<initialization>-<sample-count>-d<octree-depth>[-<distinguishing-option>]

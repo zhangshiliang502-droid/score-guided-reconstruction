@@ -3,10 +3,14 @@
 Official implementation of *Potential Learning from Diffusion-Model Scores
 for Implicit Manifold Reconstruction*.
 
-SGR fits a scalar implicit field `Phi` to an unorganized point cloud. The zero
-set `Phi = 0` represents the target codimension-one manifold and is also the
-zero set of the nonnegative potential `H = Phi^2 / 2`. In three dimensions SGR
-extracts a triangle mesh. In higher dimensions it returns points on the zero set.
+Score-Guided Reconstruction (SGR) turns an unordered 3D point cloud into a
+triangle mesh. In higher dimensions it returns points on a hypersurface of
+dimension `D - 1`, where `D` is the number of coordinates per input point.
+
+The score is the gradient of the log density of the Gaussian-smoothed
+point cloud. SGR estimates this gradient and uses it to train a network
+that assigns a scalar `Phi` to each location. The surface lies where
+`Phi = 0`, which is also where the potential `H = Phi^2 / 2` vanishes.
 
 ## Get the code and data
 
@@ -29,12 +33,13 @@ is about 615 MB (374 MB of evaluation inputs and 241 MB of results).
 | Method | Training, reconstruction and evaluation source code |
 | 3D experiments | 27 configurations and their metrics, with selected checkpoints and meshes in Git LFS |
 | High-dimensional experiments | Six analytic definitions, configurations and summaries |
-| Paper tables | SGR results and comparisons with DWG |
+| Paper tables | SGR results and comparisons with [Diffusing Winding Gradients (DWG)](https://dwgtech.github.io/) |
 | 3D evaluation inputs | 27 input clouds and 27 reference meshes in `datasets/`, via Git LFS |
 
 Each 3D run had a budget of 100,000 updates. The selected checkpoint may
-precede the final update. See the run summary for its step. Exact retraining
-requires the original dense score support, which is unavailable here.
+come from an earlier step, recorded in `result/summary.json`. The saved
+meshes can be evaluated directly. Exact retraining requires additional
+surface samples used to estimate the score, which the release omits.
 
 ## Data access
 
@@ -73,9 +78,19 @@ conda activate score-guided-reconstruction
 
 ## Quick start
 
+For a quick CPU check, run `python tools/smoke_test_lowdim.py`. It trains
+on 256 synthetic points in a temporary directory and prints `"status": "ok"`
+on success.
+
+The CUDA examples use the same input file for training and reconstruction.
+Replace `/path/to/points.npy` in both commands and use a separate output
+directory for each dataset.
+
 ### Three-dimensional point cloud
 
-Input is a finite numeric `N x 3` CSV or NPY array.
+Use a CSV or NumPy (`.npy`) file with one finite `x, y, z` triple per row.
+For example, the repository includes
+`datasets/Bunny/bunny_surface_points_250k_20260526.csv`.
 
 ```bash
 python 01_lowdim_sgr/code/main.py \
@@ -91,14 +106,16 @@ python 01_lowdim_sgr/code/reconstruct.py \
   --device cuda
 ```
 
-The extractor keeps every connected component of the zero set on a `360^3`
-grid. The grid covers the input bounding box plus 10% padding on each side.
-For large score caches, use `01_lowdim_sgr/code/plan_gaussian_knn.py` to
-choose the number of neighbors.
+`zero_mesh.npz` contains the mesh vertices and triangle indices (`vertices`
+and `faces`). The extractor keeps every connected component on a `360^3`
+grid with 10% padding on each side of the input bounding box. For large
+score caches, `01_lowdim_sgr/code/plan_gaussian_knn.py` estimates how
+many neighbors to use.
 
 ### High-dimensional point cloud
 
-Input is a finite numeric `N x D` NPY array with `D > 3`.
+Use a finite numeric `N x D` NumPy array (`.npy`) with at least 10 points
+(`N >= 10`) and more than three coordinates per point (`D > 3`).
 
 ```bash
 python 02_highdim_sgr/code/main.py \
@@ -113,9 +130,15 @@ python 02_highdim_sgr/code/reconstruct.py \
   --device cuda
 ```
 
+The reconstruction directory contains `zero_points_physical.npy` in the
+input coordinate system and `zero_points_normalized.npy` in the coordinate
+system used for training.
+
 ## Paper experiments
 
-The six high-dimensional examples generate their own analytic data.
+The six high-dimensional examples generate point clouds from known surface
+equations. `--dry-run` previews data generation, training, reconstruction
+and evaluation.
 
 ```bash
 python tools/reproduce_highdim.py --examples all --dry-run
@@ -125,8 +148,9 @@ python tools/reproduce_highdim.py \
   --device cuda
 ```
 
-Fetch the saved 3D results, verify the files and recompute the metrics for all
-27 meshes.
+To re-evaluate the 27 saved 3D meshes, fetch and verify the files first.
+The last command updates `result/evaluation.json` and `result/summary.json`
+in each example directory.
 
 ```bash
 git lfs pull
@@ -138,8 +162,9 @@ python 03_evaluation/evaluate_lowdim_benchmark.py \
   --asset-root .
 ```
 
-The [small-noise experiment](experiments/empirical_vs_trained_small_sigma/)
-compares empirical KNN and trained DSM scores separately from Tables 1–4.
+The supplementary [small-noise experiment](experiments/empirical_vs_trained_small_sigma/)
+compares scores estimated from the k nearest neighbors (KNN) with scores
+learned by denoising score matching (DSM).
 
 ## Repository map
 
@@ -148,7 +173,7 @@ compares empirical KNN and trained DSM scores separately from Tables 1–4.
 | `01_lowdim_sgr/code/` | 3D score construction, implicit-field learning and mesh extraction |
 | `02_highdim_sgr/code/` | High-dimensional score learning and zero-set reconstruction |
 | `03_evaluation/` | Independent evaluation and table generation |
-| `experiments/empirical_vs_trained_small_sigma/` | Empirical-versus-trained score ablation |
+| `experiments/empirical_vs_trained_small_sigma/` | KNN and DSM score comparison |
 | `example/` | Paper configurations, retained outputs and analytic definitions |
 | `tools/` | Validation, reproduction and result-packaging utilities |
 | `docs/` | Reproducibility, data, environment and release validation |

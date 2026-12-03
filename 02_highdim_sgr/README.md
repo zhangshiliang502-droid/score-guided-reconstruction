@@ -1,23 +1,26 @@
 # High-dimensional Energy-SGR
 
-This module reconstructs a codimension-one hypersurface from an `N x D` NPY
-array with `D > 3`.
+The input is a NumPy array with `N >= 10` points and `D > 3` coordinates
+per point. The output is a point cloud on a `(D - 1)`-dimensional surface.
 
 ```text
-point cloud + metadata
+point cloud
 └── main.py
-    ├── construct_score.py  conservative Energy checkpoint
-    └── train_phi.py        implicit SIREN checkpoint
+    ├── input_metadata.json
+    ├── construct_score.py  energy model checkpoint
+    └── train_phi.py        implicit_function/best.pt
 
-best.pt + reconstruct.py  ->  normalized and physical zero-set points
+best.pt + point cloud + reconstruct.py  ->  normalized and physical zero-set points
 ```
 
-`construct_score.py` trains an EnergyMLP at `sigma=0.01`. Its output is the
-scaled energy `U = sigma*E`, giving the conservative score
-`-grad(U)/sigma = -grad(E)` in the paper's notation. `train_phi.py` fits
-the implicit field `Phi` with a SIREN (four hidden layers of 128 units,
-`omega0=20`) using the local score-pull and global direction losses. The
-corresponding nonnegative potential is `H = Phi^2 / 2`.
+`construct_score.py` trains an energy network at noise scale `sigma=0.01`.
+Its output is the scaled energy `U = sigma*E`. The score is the negative
+energy gradient `-grad(U)/sigma = -grad(E)`.
+
+`train_phi.py` fits the field `Phi` with a sinusoidal network (SIREN) using
+four hidden layers of 128 units and `omega0=20`. The loss combines local
+score-pull and global direction terms. The potential `H = Phi^2 / 2` and
+`Phi` have the same zero set.
 
 `reconstruct.py` samples the normalized bounding box and uses the bounded
 Newton update in `projection.py` to project candidates to `Phi=0`. Points that

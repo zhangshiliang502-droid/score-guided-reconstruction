@@ -8,7 +8,7 @@ Run the commands from the repository root.
 
 | Task | What it uses |
 |---|---|
-| Fit a new point cloud | Supply an `N x 3` or `N x D` array. For a new 3D cloud the trainer builds a Gaussian-KNN score from that cloud. |
+| Fit a new point cloud | Use a 3D CSV or NPY file, or an NPY array with at least 10 points in more than three dimensions. The 3D trainer estimates the score from Gaussian-weighted nearest neighbors. |
 | Inspect saved 3D results | Fetch the checkpoints and meshes with Git LFS. |
 | Re-evaluate all 27 saved 3D results | Run `git lfs pull` for the 54 bundled inputs, verify their SHA-256 hashes and use `--asset-root .`. |
 | Run the six analytic high-dimensional configurations | Run the included data generation, training, reconstruction and evaluation scripts on a CUDA server. |
@@ -83,7 +83,9 @@ python tools/install_paper_results.py \
   --archive /path/to/score-guided-reconstruction-results.zip
 ```
 
-For the bundled [datasets](DATA_LAYOUT.md), use `--asset-root .`.
+For the bundled [datasets](DATA_LAYOUT.md), use `--asset-root .`. The
+batch evaluator updates `result/evaluation.json` and the evaluation fields
+in `result/summary.json` for each example.
 
 ```bash
 python tools/validate_release.py \
@@ -94,8 +96,17 @@ python 03_evaluation/evaluate_lowdim_benchmark.py \
   --asset-root .
 ```
 
-To rebuild the SGR and DWG comparison tables, supply both sets of validated
-extractions.
+The [3D comparison](../example/lowdim/summary/unified_bbox10/table.md)
+uses meshes from Score-Guided Reconstruction (SGR) and an external
+[Diffusing Winding Gradients (DWG)](https://dwgtech.github.io/) implementation.
+To rebuild it, each extraction root must contain a directory per dataset
+with the mesh and a `DONE.json` record marked `"status": "ok"`.
+
+For SGR, the batch extractor writes the mesh, `stats.json` and `DONE.json`.
+For DWG, record `parameters.bbox_pad_ratio` as `0.10` and supply
+`input_transform.dwg_scale_raw` and `input_transform.dwg_center_raw`.
+The evaluator maps DWG vertices back to input coordinates by multiplying
+by the scale and adding the center.
 
 ```bash
 python 03_evaluation/evaluate_lowdim_comparison.py \
@@ -105,8 +116,7 @@ python 03_evaluation/evaluate_lowdim_comparison.py \
   --output-dir runs/lowdim_unified_bbox10
 ```
 
-DWG requires an external implementation. To extract all 27 SGR checkpoints
-again, run the batch extractor.
+To extract meshes from all 27 saved SGR checkpoints, run the batch extractor.
 
 ```bash
 python 01_lowdim_sgr/code/reconstruct_lowdim_benchmark.py \
@@ -120,12 +130,12 @@ The extractor uses one GPU by default. Pass a comma-separated list to
 
 ## Evaluation protocol
 
-The 3D benchmark approximates point-to-surface RMSE by nearest distances between
-one million independent area-weighted reference samples and one million
-reconstruction samples. It reports squared bidirectional Chamfer distance from
-the same samples and complete-mesh ghost components. The ghost threshold
-is three times the median eighth-nearest-neighbor spacing of the full input
-cloud.
+The 3D benchmark independently samples one million points per mesh, weighted
+by face area. It estimates root mean square error (RMSE) from each reference
+sample to its nearest reconstruction sample. Squared Chamfer distance uses
+both directions. A connected component counts as a ghost when its median
+vertex distance to the input cloud exceeds three times the median
+eighth-nearest-neighbor spacing of the full input cloud.
 
 The high-dimensional benchmark uses 100,000 input projections and 250,000
 retained reconstruction points. A reconstructed point is classified as a

@@ -1,8 +1,10 @@
 # Empirical score versus trained score at small noise scales
 
-This experiment compares the 3D method's empirical Gaussian-weighted KNN
-score with direct DSM and conservative energy-based DSM on Bunny, Gargoyle
-and Flower. The unit sphere supplies an analytic reference score.
+On Bunny, Gargoyle and Flower, this experiment compares three estimates of
+the gradient of the log density after Gaussian smoothing. One uses Gaussian
+weights on the k nearest neighbors (KNN). The other two use denoising score
+matching (DSM) to learn either the score directly or an energy whose negative
+gradient gives the score. The unit sphere supplies an analytic reference.
 
 These experiments supplement the paper's 27-shape reconstruction benchmark
 and fall outside Tables 1–4. The sphere report writes

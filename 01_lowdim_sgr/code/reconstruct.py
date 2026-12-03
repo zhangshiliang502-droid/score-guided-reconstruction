@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extract the complete 360^3 zero-level mesh used by the paper."""
+"""Extract all components of the zero set on a 360^3 grid using marching cubes."""
 
 from __future__ import annotations
 
@@ -22,8 +22,7 @@ FORMAL_ARCHITECTURE = {"hidden_dim": 128, "hidden_layers": 4, "omega0": 20.0}
 
 
 def parse_bounds(text: str) -> tuple[tuple[float, float], tuple[float, float], tuple[float, float]]:
-    # CLI bounds use commas throughout. The batch runner separates axis pairs
-    # with semicolons (xlow,xhigh;ylow,yhigh;zlow,zhigh).
+    # Accept both comma-separated bounds and semicolons between axis pairs.
     values = [float(value.strip()) for value in text.replace(";", ",").split(",") if value.strip()]
     if len(values) != 6:
         raise ValueError("--bounds requires xmin,xmax,ymin,ymax,zmin,zmax")
@@ -179,7 +178,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     domain.add_argument(
         "--point-cloud",
         help=(
-            "Released input point cloud used to derive the extraction domain. "
+            "Use the input point cloud to set the extraction bounds. "
             "Each coordinate interval is padded on both sides by 10%% by default."
         ),
     )

@@ -191,9 +191,13 @@ def run_stage(
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Fit an implicit field to an N-by-D point cloud and save its checkpoint."
+        description="Train an energy model and an implicit field on a high-dimensional point cloud."
     )
-    parser.add_argument("--point-cloud", required=True)
+    parser.add_argument(
+        "--point-cloud",
+        required=True,
+        help=f"NumPy .npy array with shape [N,D], N >= {MINIMUM_INPUT_POINTS} and D > 3.",
+    )
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--energy-iterations", type=int, default=100_000)
     parser.add_argument("--phi-iterations", type=int, default=100_000)

@@ -1,15 +1,10 @@
 #!/usr/bin/env python3
-"""Evaluate one low-dimensional reconstruction with the paper protocol.
+"""Compare a reconstructed 3D mesh with an independent reference mesh.
 
-Table 1 uses point-to-surface fitting RMSE from one million independent
-reference-mesh samples. Table 2 uses squared bidirectional Chamfer L2 with
-deterministic held-out surface samples. Table 3 reports the ghost-component
-area ratio using the 3 x median 8-NN spacing threshold.
-
-Paths in the configuration are relative to ``--asset-root``. Before measuring
-distances, the evaluator normalizes reconstructed ``.npz`` meshes and all
-reference data with the training ``data_mean`` and ``data_scale``. It also
-reports RMSE on the finite training cloud as a separate diagnostic.
+By default, sample one million points per mesh with fixed seeds. Report
+point-to-surface RMSE, squared bidirectional Chamfer distance, ghost
+component count and ghost area fraction. Report training-cloud RMSE
+separately. All distances use the training mean and scale.
 """
 
 from __future__ import annotations
@@ -200,7 +195,7 @@ def heldout_points(
     reference_kind = str(reference_config.get("reference_kind", ""))
     if reference_kind != "independent_source_mesh":
         raise ValueError(
-            "The paper evaluation protocol requires reference_kind="
+            "The 3D evaluator requires reference_kind="
             f"'independent_source_mesh', got {reference_kind!r}"
         )
     source = rebase_path(reference_config["asset_root_path"], asset_root)
@@ -383,7 +378,7 @@ def normalized_samples(
         reconstruction_points - mean[None, :]
     ) / scale
 
-    # Tables 1 and 2 use one million independent samples from each mesh.
+    # Draw independent reference samples for RMSE and Chamfer distance.
     raw_test, ground_truth_kind, ground_truth_source = heldout_points(
         setup.reference_config,
         setup.asset_root,
@@ -415,8 +410,7 @@ def distance_metrics(samples: NormalizedSamples) -> dict[str, Any]:
         np.mean(reconstruction_to_test**2) + np.mean(test_to_reconstruction**2)
     )
 
-    # This diagnostic uses the full training cloud, which usually contains
-    # fewer than the one million reference samples used for Table 1.
+    # Training-cloud RMSE is a separate diagnostic from held-out surface error.
     training_fit_distances = nearest(
         cKDTree(samples.reconstruction),
         samples.reference,
@@ -536,20 +530,20 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--configuration",
         required=True,
-        help="Released training JSON defining input data and normalization.",
+        help="Training JSON with the input cloud path and normalization parameters.",
     )
     parser.add_argument(
         "--method",
         choices=("SGR", "DWG"),
         default="",
-        help="Optional method override; defaults to configuration.method.",
+        help="Override the method recorded in the training configuration.",
     )
     parser.add_argument(
         "--reference-json",
         default="",
         help=(
-            "Reference JSON. Defaults to dataset/reference.json next to the "
-            "experiment configuration."
+            "Reference mesh metadata. Defaults to dataset/reference.json under "
+            "the example directory containing config/training.json."
         ),
     )
     parser.add_argument("--mesh", required=True)
@@ -557,7 +551,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--mesh-scale",
         type=float,
         default=1.0,
-        help="Scale mapping mesh coordinates into the raw released-data frame.",
+        help="Scale mesh coordinates into the original input coordinate system.",
     )
     parser.add_argument(
         "--mesh-translation",
@@ -567,7 +561,9 @@ def build_arg_parser() -> argparse.ArgumentParser:
         metavar=("TX", "TY", "TZ"),
         help="Translation applied after --mesh-scale.",
     )
-    parser.add_argument("--asset-root", required=True, help="Root containing datasets.")
+    parser.add_argument(
+        "--asset-root", required=True, help="Base directory for data paths, containing datasets/."
+    )
     parser.add_argument("--output", required=True)
     parser.add_argument(
         "--seed-offset",

@@ -25,8 +25,8 @@ meshes and 54 evaluation files (27 input clouds and 27 reference meshes).
 Use the repository root as `--asset-root`. The inputs are listed in the
 [dataset index](../datasets/README.md).
 
-The SGR and DWG comparison is in `lowdim/summary/`. For the contents of each
-3D run directory, see [lowdim/README.md](lowdim/README.md).
+See the [comparison with Diffusing Winding Gradients (DWG)](lowdim/summary/unified_bbox10/table.md)
+and the [3D run directory guide](lowdim/README.md).
 
 ## High-dimensional results
 

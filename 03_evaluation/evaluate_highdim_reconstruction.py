@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Evaluate an extracted high-dimensional SGR zero-set point cloud.
 
-Run this evaluator separately from reconstruction. For any codimension-one
-dataset, ``input`` mode uses the observed N-by-D cloud as the reference.
-For the paper examples, ``analytic`` mode also loads the experiment
-definition and applies Newton projection using the exact surface equation.
+Input mode uses the observed N-by-D cloud as the reference. Analytic mode
+loads the surface equation from the example directory and uses Newton
+projection to compute reference distances.
 """
 
 from __future__ import annotations
@@ -80,7 +79,7 @@ def validate_checkpoint_configuration(
     meta: dict[str, Any],
     configuration: dict[str, Any],
 ) -> None:
-    """Require the evaluated checkpoint to match the recorded paper run."""
+    """Check the saved model against the training configuration."""
     sgr = configuration.get("sgr_training")
     if not isinstance(sgr, dict):
         return
@@ -146,7 +145,7 @@ def validate_evaluation_configuration(
     input_count: int,
     reconstruction_count: int,
 ) -> None:
-    """Reject command-line settings that change a recorded paper protocol."""
+    """Check projection and evaluation settings against the configuration."""
     if not configuration:
         return
 
@@ -167,7 +166,7 @@ def validate_evaluation_configuration(
                     f"{evaluation[configuration_key]}"
                 )
         if str(evaluation.get("metric_space", "normalized")) != "normalized":
-            raise ValueError("High-dimensional paper evaluation must be normalized")
+            raise ValueError("High-dimensional evaluation requires normalized distances")
 
     reconstruction = configuration.get("reconstruction")
     if isinstance(reconstruction, dict):
@@ -743,7 +742,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--configuration", default="")
     parser.add_argument("--point-cloud", default="")
     parser.add_argument("--checkpoint", required=True)
-    parser.add_argument("--reconstruction", default="", help="Physical-coordinate NPY.")
+    parser.add_argument(
+        "--reconstruction",
+        default="",
+        help="NumPy file of reconstructed points in input coordinates.",
+    )
     parser.add_argument("--reconstruction-metadata", default="")
     parser.add_argument("--output", required=True)
     parser.add_argument(

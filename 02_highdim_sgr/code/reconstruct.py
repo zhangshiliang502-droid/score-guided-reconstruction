@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reconstruct a zero-set point cloud from any observed N-by-D point cloud."""
+"""Project points onto the learned zero set in a high-dimensional space."""
 
 from __future__ import annotations
 
@@ -46,7 +46,7 @@ def load_points(path: Path, dimension: int) -> np.ndarray:
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Sample the learned zero set for an N-by-D point cloud."
+        description="Save samples of the learned zero set in normalized and input coordinates."
     )
     parser.add_argument("--point-cloud", required=True)
     parser.add_argument("--checkpoint", required=True)

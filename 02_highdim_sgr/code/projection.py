@@ -24,7 +24,7 @@ def validate_formal_loss(meta: dict) -> None:
     if not isinstance(loss, dict) or str(loss.get("name")) != FORMAL_LOSS:
         raise ValueError(f"expected checkpoint loss {FORMAL_LOSS}")
     if str(loss.get("local_query_mode")) != "radial_shell":
-        raise ValueError("expected radial-shell local queries for the paper benchmark")
+        raise ValueError("Checkpoint loss.local_query_mode must be 'radial_shell'")
     local_shell_center_sigma = float(
         loss.get("local_shell_center_sigma", float("nan"))
     )

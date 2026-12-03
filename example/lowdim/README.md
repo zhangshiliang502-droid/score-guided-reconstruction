@@ -28,5 +28,6 @@ python tools/validate_release.py --profile lowdim-evaluation --asset-root .
 The listed inputs suffice for exact re-evaluation. Retraining the selected
 models requires additional dense score support.
 
-The SGR and DWG comparison tables are in `summary/unified_bbox10/`. The
-selected DWG settings are in `summary/dwg_configurations/`.
+The [comparison tables](summary/unified_bbox10/table.md) report results for
+SGR and Diffusing Winding Gradients (DWG). The [DWG settings](summary/dwg_configurations/README.md)
+list the parameters used for each dataset.

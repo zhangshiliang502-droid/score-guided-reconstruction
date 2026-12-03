@@ -5,16 +5,18 @@ without modifying them.
 
 ## Three-dimensional metrics
 
-`evaluate_lowdim_reconstruction.py` measures surface error and identifies
-ghost components on each mesh.
+By default, `evaluate_lowdim_reconstruction.py` independently samples one
+million points on each mesh and uses the saved training normalization for
+all distances.
 
-- Point-to-surface RMSE from one million independent reference samples.
-- Squared bidirectional Chamfer distance from one million samples per surface.
-- Ghost-component count and area ratio on the complete extracted mesh.
-
-The ghost threshold is three times the median eighth-nearest-neighbor spacing
-of the complete input cloud. All distances use the saved training
-normalization.
+- **Root mean square error (RMSE)** estimates point-to-surface error from
+  each reference sample to its nearest reconstruction sample.
+- **Squared Chamfer distance** sums the mean squared nearest-neighbor
+  distances in both directions.
+- **Ghost components** are connected components whose median vertex distance
+  to the input cloud exceeds three times the median distance from each input
+  point to its eighth nearest neighbor. The evaluator reports their count
+  and their share of the total mesh area.
 
 ## High-dimensional metrics
 
@@ -32,7 +34,7 @@ architecture, loss or projection settings disagree with the configuration.
 |---|---|
 | `evaluate_lowdim_reconstruction.py` | Evaluate one 3D mesh |
 | `evaluate_lowdim_benchmark.py` | Re-evaluate all 27 retained SGR meshes |
-| `evaluate_lowdim_comparison.py` | Compare SGR and DWG |
+| `evaluate_lowdim_comparison.py` | Compare Score-Guided Reconstruction (SGR) with Diffusing Winding Gradients (DWG) |
 | `generate_analytic_reference_meshes.py` | Generate independent analytic 3D references |
 | `evaluate_highdim_reconstruction.py` | Evaluate a high-dimensional zero set |
 

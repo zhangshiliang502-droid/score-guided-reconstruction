@@ -1,10 +1,10 @@
 # Manuscript and repository correspondence
 
-The 2026-11-13 audit compared this repository with the 2026-11-12 LaTeX
-snapshot of *Potential Learning from Diffusion-Model Scores for Implicit
-Manifold Reconstruction* by Shiliang Zhang, Yiming Xu and Jiayu Zhai.
-The checked manuscript source has SHA-256
-`6d8beefed50d721a7124eaf99f7a858ba9d7c92639ad69a2b6e24d0f8998fcc2`.
+Score-Guided Reconstruction (SGR) learns a scalar field `Phi` from a point
+cloud. Its zero set is the reconstructed surface. The 3D implementation
+estimates the score from nearby points. The high-dimensional implementation
+learns it from an energy function. In both cases, `sigma` is the Gaussian
+noise scale and `grad` denotes the gradient with respect to position.
 
 ## Method and protocol
 
@@ -33,8 +33,9 @@ sampling metadata.
 
 ## Recorded numerical results
 
-All 342 numeric cells in manuscript Tables 1–4 match the repository records
-at the precision printed in the paper.
+Tables 1–3 compare SGR with Diffusing Winding Gradients (DWG) on 27 3D
+datasets. Table 4 covers six higher-dimensional examples. All 342 values
+agree with the repository records at the precision printed in the paper.
 
 | Table | Checked records | Numeric cells |
 |---|---|---:|
@@ -48,10 +49,10 @@ the aggregate table at the precision shown. Each checkpoint matches the
 recorded architecture, normalization, training seed, selected step, loss
 weight, score bandwidth and KNN size.
 
-SGR has lower RMSE in 24 cases and lower Chamfer distance in 23. The median DWG/SGR
-ratios round to 1.270 for RMSE and 1.609 for Chamfer. All SGR ghost counts
-are zero. The DWG ghost areas round to 4.679% for CV2Radial and 18.386% for
-Sphere.
+SGR has lower root mean square error (RMSE) in 24 cases and lower squared
+Chamfer distance in 23. The median DWG/SGR ratios are 1.270 and 1.609,
+respectively. No SGR mesh has a ghost component. Ghost components account
+for 4.679% of the DWG mesh area on `CV2Radial_a020_f16` and 18.386% on Sphere.
 
 The aggregate records are under
 [`example/lowdim/summary/unified_bbox10/`](../example/lowdim/summary/unified_bbox10/).
@@ -60,9 +61,8 @@ The six high-dimensional configurations and summaries are under
 
 ## File names and supplementary experiments
 
-In the numbered source directories, `lowdim` refers to the 3D ambient-space
-benchmark. The scripts use the recorded dataset identifiers, source mesh
-names and schema versions.
+In file names, `lowdim` means 3D and `highdim` means more than three
+coordinates per point.
 
 - `01_lowdim_sgr/code/reconstruct_lowdim_benchmark.py` extracts meshes from
   all 27 selected SGR models on their recorded domains.
@@ -77,13 +77,18 @@ Tables 1–4. Its sphere table is `table_sphere_score_comparison.tex`. See the
 
 ## Verification scope
 
-The audit checked the manuscript values, source formulas, configurations,
-3D checkpoint metadata and SHA-256 hashes of all 54 evaluation inputs.
+The comparison used the 2026-11-12 version of *Potential Learning from
+Diffusion-Model Scores for Implicit Manifold Reconstruction* by Shiliang
+Zhang, Yiming Xu and Jiayu Zhai. The SHA-256 of the LaTeX source was
+`6d8beefed50d721a7124eaf99f7a858ba9d7c92639ad69a2b6e24d0f8998fcc2`.
+
+The 2026-11-13 checks covered the reported values, source formulas,
+configurations, 3D checkpoint metadata and hashes of all 54 evaluation inputs.
 The formula tests cover the Gaussian log-density gradient, analytic SIREN
 derivatives, loss sign, gradient normalization, radius clamping, energy
-scaling and Newton acceptance rules. A short CPU training run checks the
-end-to-end pipeline. The audit excluded full GPU retraining and a fresh
-calculation of the complete set of benchmark metrics.
+scaling and Newton acceptance rules. The CPU test trains on a small synthetic
+point cloud and verifies the saved checkpoint. The checks excluded full GPU
+retraining and a fresh calculation of all benchmark metrics.
 
 Re-evaluating the original Table 4 runs requires their trained models and
 reconstructed point sets. The release contains the six summaries and runnable

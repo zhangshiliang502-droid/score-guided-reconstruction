@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Run the high-dimensional paper experiments from their training configurations.
+"""Run one or more of the six high-dimensional reconstruction benchmarks.
 
-For each selected ``training.json``, call the data generation, training,
+For each selected training.json, call the data generation, training,
 reconstruction and evaluation scripts with the recorded parameters.
 """
 

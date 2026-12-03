@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fit the 3D SGR implicit field with the paper's fixed loss."""
+"""Fit a 3D implicit field using local score-pull and global direction losses."""
 
 from __future__ import annotations
 
@@ -278,7 +278,9 @@ def save_checkpoint(
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Fit the 3D implicit field with the fixed SGR loss.")
+    parser = argparse.ArgumentParser(
+        description="Fit a 3D implicit field using local score-pull and global direction losses."
+    )
     parser.add_argument("--point-cloud", required=True)
     parser.add_argument("--score-cache-pt", required=True)
     parser.add_argument("--out", required=True, help="Best checkpoint path.")

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Compare SGR and DWG using independent reference meshes and training
-normalization. Both methods use 10% padding around the input bounding box.
+"""Compare 3D meshes from Score-Guided Reconstruction (SGR) and Diffusing
+Winding Gradients (DWG) against independent reference meshes. Both methods
+use the training normalization and 10% padding around each input box.
 """
 
 from __future__ import annotations
@@ -72,7 +73,7 @@ def load_done(root: Path, dataset: str, method: str) -> tuple[dict[str, Any], Pa
             stats_path = candidates[0]
         padding = float(load_json(stats_path).get("bbox_pad_fraction_each_side", -1.0))
     if padding != 0.10:
-        raise ValueError(f"{method} {dataset} is not a 10% extraction: {padding}")
+        raise ValueError(f"{method} {dataset} requires 10% bounding-box padding, got {padding}")
 
     declared = Path(str(done.get("mesh", "")))
     if declared.is_file():
@@ -103,13 +104,22 @@ def compact_result(result: dict[str, Any]) -> dict[str, Any]:
 
 def markdown(rows: list[dict[str, Any]]) -> str:
     lines = [
-        "# Unified 10% low-dimensional comparison",
+        '<a id="unified-10-low-dimensional-comparison"></a>',
+        "",
+        "# 3D reconstruction with 10% bounding-box padding",
         "",
         (
-            "Both methods use a 360³ grid over the input point cloud's bounding "
-            "box, with 10% of each coordinate span added on each side. RMSE and "
-            "Chamfer use independent reference-mesh samples and the saved training "
-            "normalization. The ghost threshold uses spacing from the full input cloud."
+            "Score-Guided Reconstruction (SGR) and Diffusing Winding Gradients (DWG) "
+            "use a 360³ grid. Each side of the input bounding box extends by 10% "
+            "of the corresponding axis length."
+        ),
+        "",
+        (
+            "Root mean square error (RMSE) and squared Chamfer distance use independent "
+            "reference-mesh samples and the saved training normalization. Lower values "
+            "indicate smaller errors. In the comp./ghost columns, 2/1 means two connected "
+            "components, one of them a ghost. The ghost threshold uses spacing in the "
+            "full input cloud."
         ),
         "",
         (
