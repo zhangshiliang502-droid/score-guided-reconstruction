@@ -133,7 +133,7 @@ def load_score_cache(
         raise ValueError("The score cache must anchor local queries on the input point cloud")
     if str(meta.get("global_bbox_source")) != "point_cloud":
         raise ValueError("The score cache must derive its global box from the input point cloud")
-    # The legacy label still requires the explicit clamp_zero policy below.
+    # Older caches call the clamped radius 'gaussian_abs'.
     if str(meta.get("local_sampling_mode")) not in {"clamped_gaussian", "gaussian_abs"}:
         raise ValueError("The score cache must use a Gaussian radius clamped at zero")
     if str(meta.get("local_direction_mode")) != "normalized_isotropic_gaussian":
@@ -378,7 +378,6 @@ def checkpoint_metadata(
     gradient_evaluator: torch.nn.Module | None,
     device: torch.device,
 ) -> dict[str, Any]:
-    """Record the data, model, score cache and loss settings in the checkpoint."""
     score_type = str(
         cache_meta.get("score_cache_type", "input_point_cloud_knn_empirical")
     )

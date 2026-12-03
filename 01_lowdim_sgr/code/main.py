@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Fit a 3D implicit field to a point cloud.
-
-Build the score cache with ``construct_score.py`` or reuse an existing cache,
-then run ``train_phi.py`` to fit the field. Save the implicit-function
-checkpoint, stage logs and pipeline state.
-"""
+"""Build or reuse a score cache, then fit the 3D implicit field."""
 
 from __future__ import annotations
 
@@ -74,7 +69,6 @@ def score_cache_complete(
             int(meta.get("cache_contract_version", -1)) == CACHE_CONTRACT_VERSION
             and Path(str(meta.get("point_cloud", ""))).resolve()
             == point_cloud.resolve()
-            # The legacy label is valid only with the clamp_zero policy below.
             and str(meta.get("local_sampling_mode")) in {"clamped_gaussian", "gaussian_abs"}
             and str(meta.get("local_direction_mode")) == "normalized_isotropic_gaussian"
             and float(meta.get("local_radius_center_multiplier", -1.0))
@@ -179,10 +173,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--score-cache-pt",
         default="",
-        help=(
-            "Optional cache produced by this repository's construct_score.py. "
-            "If omitted, construct one from the input point cloud."
-        ),
+        help="Reuse a cache from construct_score.py. The default is to build one from the input.",
     )
     parser.add_argument("--local-cache-size", type=int, default=250_000)
     parser.add_argument("--global-cache-size", type=int, default=250_000)
@@ -251,7 +242,6 @@ def resolve_score_cache(
     state: dict[str, Any],
     state_path: Path,
 ) -> tuple[Path, int, int]:
-    """Reuse a validated score cache or construct one from the input cloud."""
     if args.score_cache_pt:
         score_cache = Path(args.score_cache_pt).expanduser().resolve()
         if not score_cache.is_file():

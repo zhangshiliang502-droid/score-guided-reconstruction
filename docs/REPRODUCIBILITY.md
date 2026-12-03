@@ -162,7 +162,7 @@ normalization and sampling settings. Pass the cache path with `--score-cache-pt`
 python 01_lowdim_sgr/code/main.py \
   --point-cloud /path/to/points.csv \
   --score-cache-pt /path/to/input_cloud_v4_cache.pt \
-  --output-dir runs/my_dataset \
+  --output-dir runs/example_3d_cached \
   --iterations 100000 \
   --lambda-global 1 \
   --seed 20260724 \

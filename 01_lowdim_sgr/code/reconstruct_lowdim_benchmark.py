@@ -51,11 +51,11 @@ def discover(repository_root: Path, asset_root: Path) -> list[dict[str, Any]]:
         payload = load_json(configuration)
         extraction = payload.get("extraction_parameters", {})
         if float(extraction.get("bbox_pad_fraction_each_side", -1.0)) != 0.10:
-            raise ValueError(f"Stale extraction domain: {configuration}")
+            raise ValueError(f"{configuration}: bbox_pad_fraction_each_side must be 0.10")
         if int(extraction.get("grid_resolution", -1)) != 360:
-            raise ValueError(f"Stale extraction resolution: {configuration}")
+            raise ValueError(f"{configuration}: grid_resolution must be 360")
         if str(extraction.get("component_policy")) != "all_components":
-            raise ValueError(f"Stale component policy: {configuration}")
+            raise ValueError(f"{configuration}: component_policy must be 'all_components'")
         point_cloud = (
             asset_root / str(payload["training_parameters"]["point_cloud"])
         ).resolve()

@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Fit a conservative score and an implicit field Phi to a high-dimensional cloud.
-
-Train the energy model first, then the implicit field. Save both checkpoints,
-the stage logs and the pipeline state.
-"""
+"""Train an energy model, then use its score to fit the implicit field Phi."""
 
 from __future__ import annotations
 

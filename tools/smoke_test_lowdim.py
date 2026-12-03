@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run a small end-to-end low-dimensional SGR training smoke test on CPU."""
+"""Train on a small synthetic 3D point cloud and verify the saved checkpoint on CPU."""
 
 from __future__ import annotations
 

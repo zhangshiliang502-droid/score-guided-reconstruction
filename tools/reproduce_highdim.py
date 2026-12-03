@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Run one or more of the six high-dimensional reconstruction benchmarks.
-
-For each selected training.json, call the data generation, training,
-reconstruction and evaluation scripts with the recorded parameters.
-"""
+"""Generate data, train, reconstruct and evaluate the selected high-dimensional examples."""
 
 from __future__ import annotations
 
@@ -77,7 +73,9 @@ def validate_dimensions_and_splits(
     if int(config["intrinsic_dim"]) != int(config["ambient_dim"]) - 1:
         raise ValueError(f"{configuration}: only codimension one is supported")
     if int(data["samples"]) != int(energy["train_size"]) + int(energy["val_size"]):
-        raise ValueError(f"{configuration}: Energy split does not use data.samples")
+        raise ValueError(
+            f"{configuration}: energy_training.train_size + val_size must equal data.samples"
+        )
     if int(sgr["train_size"]) + int(sgr["val_size"]) > int(data["samples"]):
         raise ValueError(f"{configuration}: SGR split exceeds data.samples")
     point_count = int(data["samples"])
@@ -98,7 +96,7 @@ def validate_dimensions_and_splits(
     }
     if observed_splits != expected_splits:
         raise ValueError(
-            f"{configuration}: configuration/main.py split mismatch: "
+            f"{configuration}: training and validation split mismatch: "
             f"expected={expected_splits}, observed={observed_splits}"
         )
     if int(energy["batch_size"]) != int(sgr["batch_size"]):
@@ -117,7 +115,6 @@ def validate_fixed_model_contract(
     configuration: Path,
     config: dict[str, Any],
 ) -> None:
-    """Check the configuration against the fixed model, loss and evaluation settings."""
     energy = config["energy_training"]
     sgr = config["sgr_training"]
     evaluation = config["evaluation"]
@@ -125,23 +122,27 @@ def validate_fixed_model_contract(
     if float(energy["sigma"]) != 0.01:
         raise ValueError(f"{configuration}: Energy training requires sigma=0.01")
     if int(energy["hidden_dim"]) != 256 or int(energy["num_blocks"]) != 4:
-        raise ValueError(f"{configuration}: Energy architecture/code mismatch")
+        raise ValueError(
+            f"{configuration}: energy_training requires hidden_dim=256 and num_blocks=4"
+        )
     if str(sgr["model"]) != "SIREN 128x4 omega0=20":
-        raise ValueError(f"{configuration}: SIREN architecture/code mismatch")
+        raise ValueError(f"{configuration}: sgr_training.model must be 'SIREN 128x4 omega0=20'")
     if (
         float(sgr["local_shell_std_sigma"]) != 1.0
         or float(sgr["lambda_score_pull"]) != 1000.0
         or str(sgr["local_residual_normalization"]) != "none"
     ):
-        raise ValueError(f"{configuration}: fixed SGR loss/code mismatch")
+        raise ValueError(
+            f"{configuration}: sgr_training requires local_shell_std_sigma=1, "
+            "lambda_score_pull=1000 and local_residual_normalization='none'"
+        )
     if str(evaluation["reference_mode"]) != "analytic":
-        raise ValueError(f"{configuration}: paper reference mode must be analytic")
+        raise ValueError(f"{configuration}: evaluation.reference_mode must be 'analytic'")
     if str(evaluation["metric_space"]) != "normalized":
-        raise ValueError(f"{configuration}: paper metrics must be normalized")
+        raise ValueError(f"{configuration}: evaluation.metric_space must be 'normalized'")
 
 
 def validate_positive_parameters(config: dict[str, Any]) -> None:
-    """Reject non-positive iteration counts, batch sizes, steps, and tolerances."""
     energy = config["energy_training"]
     sgr = config["sgr_training"]
     reconstruction = config["reconstruction"]
@@ -451,7 +452,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--examples",
         nargs="+",
         required=True,
-        help="Example names such as example_4d example_6d, or all.",
+        help="One or more example names (e.g. example_4d example_6d) or 'all'.",
     )
     parser.add_argument(
         "--stages",
@@ -465,12 +466,12 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--force",
         action="store_true",
-        help="Run stages even when all declared output artifacts exist.",
+        help="Rerun completed stages.",
     )
     parser.add_argument(
         "--overwrite-data",
         action="store_true",
-        help="Pass --overwrite to the deterministic analytic data generator.",
+        help="Allow the generator to replace existing data and metadata.",
     )
     parser.add_argument(
         "--dry-run",

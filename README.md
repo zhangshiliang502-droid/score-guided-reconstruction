@@ -95,14 +95,14 @@ For example, the repository includes
 ```bash
 python 01_lowdim_sgr/code/main.py \
   --point-cloud /path/to/points.npy \
-  --output-dir runs/my_3d_dataset \
+  --output-dir runs/example_3d \
   --device cuda
 
 python 01_lowdim_sgr/code/reconstruct.py \
-  --checkpoint runs/my_3d_dataset/implicit_function/best.pt \
+  --checkpoint runs/example_3d/implicit_function/best.pt \
   --point-cloud /path/to/points.npy \
-  --out-mesh-npz runs/my_3d_dataset/reconstruction/zero_mesh.npz \
-  --out-stats runs/my_3d_dataset/reconstruction/stats.json \
+  --out-mesh-npz runs/example_3d/reconstruction/zero_mesh.npz \
+  --out-stats runs/example_3d/reconstruction/stats.json \
   --device cuda
 ```
 
@@ -120,13 +120,13 @@ Use a finite numeric `N x D` NumPy array (`.npy`) with at least 10 points
 ```bash
 python 02_highdim_sgr/code/main.py \
   --point-cloud /path/to/points.npy \
-  --output-dir runs/my_highdim_dataset \
+  --output-dir runs/example_highdim \
   --device cuda
 
 python 02_highdim_sgr/code/reconstruct.py \
   --point-cloud /path/to/points.npy \
-  --checkpoint runs/my_highdim_dataset/implicit_function/best.pt \
-  --output-dir runs/my_highdim_dataset/reconstruction \
+  --checkpoint runs/example_highdim/implicit_function/best.pt \
+  --output-dir runs/example_highdim/reconstruction \
   --device cuda
 ```
 

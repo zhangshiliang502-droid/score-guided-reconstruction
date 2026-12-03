@@ -43,7 +43,6 @@ def load_points(path: Path) -> np.ndarray:
 
 
 def normalize(points: np.ndarray) -> tuple[np.ndarray, np.ndarray, float]:
-    # Keep the input and NumPy mean accumulator in float32.
     mean = points.mean(axis=0).astype(np.float32)
     centered = points - mean[None, :]
     scale = float(np.max(np.linalg.norm(centered, axis=1)))
@@ -63,11 +62,7 @@ def empirical_score_knn(
     workers: int,
     device: torch.device,
 ) -> np.ndarray:
-    """Estimate the score from the k nearest samples to each query.
-
-    Subtract the query from the Gaussian-weighted neighbor mean and divide
-    by sigma squared (Section 6.3).
-    """
+    """Return (weighted_mean - query) / sigma^2 using Gaussian weights on k neighbors."""
 
     sigma_squared = np.float32(float(sigma) ** 2)
     output = np.empty_like(query, dtype=np.float32)
@@ -172,7 +167,6 @@ def cache_metadata(
     bg_high: np.ndarray,
     rng_seed: int,
 ) -> dict[str, Any]:
-    """Record the normalization, sampling law and KNN score settings."""
     return {
         "point_cloud": str(point_cloud),
         "num_points": point_count,
@@ -242,7 +236,7 @@ def save_cache(
 
 
 def build_cache(args: argparse.Namespace) -> None:
-    """Sample local and global queries and save their scores in a version-4 cache."""
+    """Cache local pull targets and global scores."""
     device = torch.device(args.device)
     if device.type == "cuda" and not torch.cuda.is_available():
         raise RuntimeError("CUDA was requested but is unavailable")
@@ -253,7 +247,7 @@ def build_cache(args: argparse.Namespace) -> None:
     raw_points = load_points(point_cloud_path)
     points, data_mean, data_scale = normalize(raw_points)
     tree = cKDTree(points.astype(np.float64))
-    # Keep cache sampling independent from the model-training random stream.
+    # Cache sampling and training use separate random streams.
     rng_seed = int(args.seed) + LOCAL_RNG_SEED_OFFSET
     rng = np.random.default_rng(rng_seed)
 

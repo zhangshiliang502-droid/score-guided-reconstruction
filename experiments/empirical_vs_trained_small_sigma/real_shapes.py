@@ -1,11 +1,8 @@
-"""Small-noise empirical-versus-trained score comparison on real 3D shapes.
+"""Compare KNN and DSM scores on Bunny, FlowerPetal and Gargoyle.
 
-Bunny and FlowerPetal are sampled from their reference meshes. Gargoyle is
-sampled continuously from local tangent patches fitted to its oriented scan.
-The trained models and the fixed empirical KNN estimator use the same
-normalized surface distribution. The reference for these shapes comes from
-independent clean samples and known normal offsets. The analytic sphere
-score applies only to the separate sphere experiment.
+Both estimators use the same surface distribution. Sample Bunny and
+FlowerPetal from meshes and Gargoyle from local tangent patches fitted
+to the oriented scan. Evaluate on independent samples and normal offsets.
 """
 
 from __future__ import annotations

@@ -18,10 +18,10 @@ Thumbs.db
 /outputs/
 /dist/
 
-# Local data. Paper inputs are tracked under datasets/.
+# Local data
 /data/
 
-# Local experiments, except for the paper ablation code and results.
+# Local experiments
 /experiments/*
 !/experiments/empirical_vs_trained_small_sigma/
 !/experiments/empirical_vs_trained_small_sigma/**
@@ -37,14 +37,14 @@ Thumbs.db
 *.obj
 *.xyz
 
-# Keep the 27 selected 3D checkpoints and their zero meshes in Git LFS.
+# Tracked 3D checkpoints and meshes
 !example/lowdim/example_*/result/implicit_function/best.pt
 !example/lowdim/example_*/result/reconstruction/zero_mesh.npz
 
-# Git LFS also tracks the 54 paper inputs listed in evaluation_assets.json.
+# Evaluation inputs
 !/datasets/**/*.obj
 !/datasets/**/*.ply
 !/datasets/**/*.npz
 
-# Local links exposed inside the paper experiment tree
+# Local training data links
 /example/lowdim/*/dataset/train.csv

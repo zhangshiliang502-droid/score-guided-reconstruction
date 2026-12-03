@@ -28,8 +28,6 @@ source tree and runs the unit tests on Ubuntu with Python 3.10, 3.11 and 3.12.
 The Python 3.11 job also runs a short end-to-end CPU training test. The jobs
 use a source checkout with Git LFS downloads disabled.
 
-Run these checks on the target server as well.
-
 ```bash
 python tools/validate_release.py --profile source
 python -m unittest discover -s tests -v

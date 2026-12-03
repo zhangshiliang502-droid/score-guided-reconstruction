@@ -22,7 +22,6 @@ FORMAL_ARCHITECTURE = {"hidden_dim": 128, "hidden_layers": 4, "omega0": 20.0}
 
 
 def parse_bounds(text: str) -> tuple[tuple[float, float], tuple[float, float], tuple[float, float]]:
-    # Accept both comma-separated bounds and semicolons between axis pairs.
     values = [float(value.strip()) for value in text.replace(";", ",").split(",") if value.strip()]
     if len(values) != 6:
         raise ValueError("--bounds requires xmin,xmax,ymin,ymax,zmin,zmax")
@@ -102,7 +101,7 @@ def load_model(path: Path, device: torch.device) -> tuple[SIRENImplicitSurface, 
     if not isinstance(meta, dict) or str(meta.get("model_type")) != "siren":
         raise ValueError("Mesh extraction requires an SGR SIREN checkpoint")
     if int(meta.get("data_dim", 3)) != 3:
-        raise ValueError("Low-dimensional extraction requires a 3D checkpoint")
+        raise ValueError("Mesh extraction requires a 3D checkpoint")
     if str(meta.get("loss", {}).get("name")) != FORMAL_LOSS:
         raise ValueError(f"Expected checkpoint loss={FORMAL_LOSS}")
     for key, expected in FORMAL_ARCHITECTURE.items():
@@ -177,21 +176,18 @@ def build_arg_parser() -> argparse.ArgumentParser:
     domain = parser.add_mutually_exclusive_group(required=True)
     domain.add_argument(
         "--point-cloud",
-        help=(
-            "Use the input point cloud to set the extraction bounds. "
-            "Each coordinate interval is padded on both sides by 10%% by default."
-        ),
+        help="Set extraction bounds from the input cloud.",
     )
     domain.add_argument(
         "--bounds",
-        help="Explicit xmin,xmax,ymin,ymax,zmin,zmax override.",
+        help="Set bounds directly as xmin,xmax,ymin,ymax,zmin,zmax.",
     )
     parser.add_argument(
         "--bbox-pad-fraction-each-side",
         type=float,
         default=DEFAULT_BBOX_PAD_FRACTION_EACH_SIDE,
         help=(
-            "Per-axis padding fraction applied on each side of --point-cloud "
+            "Fraction of each axis span added to both sides of the input box "
             f"(default: {DEFAULT_BBOX_PAD_FRACTION_EACH_SIDE:.2f})."
         ),
     )

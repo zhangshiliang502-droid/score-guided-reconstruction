@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Sample a training point cloud from one of the six analytic hypersurfaces.
-
-Read the reference equation from the example's analytic_expression.py.
-The surface-area rejection sampler uses that geometry to generate the
-training array.
-"""
+"""Sample a training point cloud by surface area from an analytic hypersurface."""
 
 from __future__ import annotations
 
@@ -514,7 +509,7 @@ def generate_special_6d(
     batch_size: int,
     density_bound: float,
 ) -> tuple[np.ndarray, dict[str, Any], np.random.Generator]:
-    # Preserve the original 6D sampler's random-number order and proposal rule.
+    # The 6D reference sample depends on the order of the random draws.
     rng = np.random.default_rng(int(seed))
     points = allocate_output(out, count, geometry.ambient_dim)
     accepted = 0
@@ -658,7 +653,7 @@ def validate_output_paths(
 ) -> None:
     if (out.exists() or metadata_path.exists()) and not overwrite:
         raise FileExistsError(
-            f"Refusing to overwrite {out}; pass --overwrite explicitly"
+            f"Output or metadata already exists for {out}. Use --overwrite to replace both."
         )
 
 
@@ -674,7 +669,7 @@ def generation_parameters(
     default_batch_size = 100_000 if geometry.is_special_6d else 32_768
     batch_size = int(args.batch_size or default_batch_size)
     if batch_size <= 0 or int(args.pilot_size) <= 0:
-        raise ValueError("batch-size and pilot-size must be positive")
+        raise ValueError("--batch-size and --pilot-size must be positive")
     return count, seed, batch_size
 
 

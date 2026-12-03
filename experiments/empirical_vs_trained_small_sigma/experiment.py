@@ -1,8 +1,5 @@
-"""Controlled small-sigma comparison of empirical and DSM-trained scores.
-
-The data follow uniform surface measure on the unit sphere in R^3. Its
-analytic Gaussian-smoothed score is the population target for both the
-trained estimators and the finite-point empirical estimate.
+"""Compare empirical and DSM-trained scores with the analytic score of a
+uniformly sampled unit sphere at small noise scales.
 """
 
 from __future__ import annotations

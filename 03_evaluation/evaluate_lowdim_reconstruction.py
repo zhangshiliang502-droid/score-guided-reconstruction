@@ -378,7 +378,6 @@ def normalized_samples(
         reconstruction_points - mean[None, :]
     ) / scale
 
-    # Draw independent reference samples for RMSE and Chamfer distance.
     raw_test, ground_truth_kind, ground_truth_source = heldout_points(
         setup.reference_config,
         setup.asset_root,
@@ -410,7 +409,7 @@ def distance_metrics(samples: NormalizedSamples) -> dict[str, Any]:
         np.mean(reconstruction_to_test**2) + np.mean(test_to_reconstruction**2)
     )
 
-    # Training-cloud RMSE is a separate diagnostic from held-out surface error.
+    # Only the held-out samples contribute to the benchmark RMSE.
     training_fit_distances = nearest(
         cKDTree(samples.reconstruction),
         samples.reference,

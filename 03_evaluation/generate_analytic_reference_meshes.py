@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Generate independent analytic reference meshes for three synthetic datasets.
-
-Compute the vertices of Sphere, CV2Radial_a020_f16 and FlowerPetal from
-their analytic parameterizations, independently of the training clouds.
-"""
+"""Generate Sphere, CV2Radial_a020_f16 and FlowerPetal meshes from their equations."""
 
 from __future__ import annotations
 
@@ -103,9 +99,7 @@ def radial_vertices(
         axis=-1,
     )
 
-    # Each measure-zero polar seam on S^2 needs one cap vertex. The adjacent
-    # ring mean accounts for FlowerPetal's phi-dependent limiting radius and
-    # keeps the cap independent of the training cloud.
+    # Average the adjacent ring because FlowerPetal's polar radius varies with phi.
     north = rings[0].mean(axis=0, dtype=np.float64)
     south = rings[-1].mean(axis=0, dtype=np.float64)
     vertices = np.concatenate(
@@ -182,7 +176,7 @@ def radial_mesh(
     longitude_segments: int,
 ) -> tuple[np.ndarray, np.ndarray]:
     if latitude_segments < 4 or longitude_segments < 8:
-        raise ValueError("mesh resolution is too small")
+        raise ValueError("Mesh resolution requires at least 4 latitude and 8 longitude segments")
     vertices = radial_vertices(
         radius_function,
         latitude_segments,
@@ -232,7 +226,7 @@ def main() -> None:
     parser.add_argument(
         "--asset-root",
         required=True,
-        help="Asset root containing datasets/source_meshes.",
+        help="Write meshes and metadata under A/datasets/source_meshes/ in this directory.",
     )
     parser.add_argument(
         "--dataset",

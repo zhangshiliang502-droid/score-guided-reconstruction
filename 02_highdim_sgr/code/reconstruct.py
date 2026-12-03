@@ -64,11 +64,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
 
 def validate_projection_args(args: argparse.Namespace) -> None:
     if int(args.seed_count) <= 0 or int(args.zero_points) <= 0:
-        raise ValueError("seed-count and zero-points must be positive")
+        raise ValueError("--seed-count and --zero-points must be positive")
     if int(args.projection_batch_size) <= 0 or int(args.projection_iters) <= 0:
-        raise ValueError("projection-batch-size and projection-iters must be positive")
+        raise ValueError("--projection-batch-size and --projection-iters must be positive")
     if float(args.projection_max_step) <= 0.0 or float(args.projection_residual) <= 0.0:
-        raise ValueError("projection-max-step and projection-residual must be positive")
+        raise ValueError("--projection-max-step and --projection-residual must be positive")
 
 
 def checkpoint_geometry(
@@ -152,8 +152,8 @@ def select_zero_points(
     available = len(result.normalized_points)
     if available < int(requested_count):
         raise RuntimeError(
-            f"only {available} zero points passed after {result.processed} candidates; "
-            f"required {requested_count}"
+            f"Accepted {available} of {result.processed} candidates. "
+            f"Requested {requested_count} zero-set points."
         )
     selected = rng.choice(available, size=int(requested_count), replace=False)
     return (

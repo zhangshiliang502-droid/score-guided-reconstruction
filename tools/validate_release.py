@@ -1,21 +1,11 @@
 #!/usr/bin/env python3
-"""Check the source tree, experiment records and optional paper data.
+"""Validate the repository using the Python standard library.
 
-Profiles:
-
-``source``
-    Source files, JSON schemas, example counts, and portable paths.
-``results``
-    ``source`` plus the 27 retained low-dimensional checkpoints and meshes.
-``lowdim-evaluation``
-    ``results`` plus the 54 checksummed input clouds and reference meshes.
-``highdim-data``
-    ``source`` plus the six locally generated analytic training arrays.
-``paper``
-    ``lowdim-evaluation`` plus ``highdim-data``.
-
-The checks need only the Python standard library and can run before
-installation of the scientific packages.
+  source             Code, configurations and experiment records (default)
+  results            source plus 27 saved 3D checkpoints and meshes
+  lowdim-evaluation  results plus size and SHA-256 checks for 54 inputs
+  highdim-data       source plus the six generated training datasets
+  paper              lowdim-evaluation and highdim-data
 """
 
 from __future__ import annotations
@@ -236,7 +226,6 @@ def expected_lowdim_assets(root: Path) -> dict[tuple[str, str], str]:
 
 
 def validate_manifest_sources(value: Any) -> tuple[dict[str, Any], list[str]]:
-    """Validate provenance records shared by the low-dimensional assets."""
     if not isinstance(value, dict) or not value:
         return {}, ["manifest has no sources object"]
 
@@ -388,7 +377,6 @@ def load_lowdim_records(
     dict[str, Any],
     dict[str, Any],
 ]:
-    """Load the five records that jointly describe a retained 3D result."""
     config = load_json(example / "config" / "training.json")
     reference = load_json(example / "dataset" / "reference.json")
     summary = load_json(example / "result" / "summary.json")
@@ -435,12 +423,12 @@ def check_lowdim_protocol(
 
 
 def check_retained_checkpoint(path: Path, dataset: str, report: Report) -> bool:
-    """Return whether a present checkpoint contains only portable metadata."""
+    """Check for a downloaded checkpoint and common machine-specific paths."""
     if not path.is_file() or path.stat().st_size <= 0:
         report.error(f"missing retained checkpoint: {dataset}")
         return False
     if is_lfs_pointer(path):
-        report.error(f"retained checkpoint is an unpulled Git LFS pointer: {dataset}")
+        report.error(f"{dataset}: checkpoint is a Git LFS pointer. Run 'git lfs pull'.")
         return False
     markers = forbidden_binary_path_markers(path)
     if markers:
@@ -463,7 +451,7 @@ def check_retained_mesh(
         report.error(f"missing retained mesh: {dataset}")
         return
     if is_lfs_pointer(path):
-        report.error(f"retained mesh is an unpulled Git LFS pointer: {dataset}")
+        report.error(f"{dataset}: mesh is a Git LFS pointer. Run 'git lfs pull'.")
         return
 
     shapes = npz_shapes(path)
@@ -541,13 +529,13 @@ def check_lowdim_examples(
             report.error(f"low-dimensional example {example.name}: {error}")
     if external_missing:
         report.error(
-            "missing low-dimensional external assets:\n  "
+            "missing 3D evaluation inputs:\n  "
             + "\n  ".join(external_missing)
         )
     report.check(f"low-dimensional examples: {len(examples)}")
     if require_results:
         report.check(
-            f"portable retained checkpoint metadata: {portable_checkpoints}"
+            f"3D checkpoints checked for local paths: {portable_checkpoints}"
         )
 
 
@@ -699,11 +687,9 @@ def check_lfs_policy(root: Path, report: Report) -> None:
             report.error(f"missing Git LFS rule: {value}")
     for value in required_exceptions:
         if value not in ignore:
-            report.error(f"missing .gitignore retained-result exception: {value}")
+            report.error(f"missing .gitignore exception: {value}")
     if shutil.which("git-lfs") is None:
-        report.warn(
-            "git-lfs is not installed; install it before staging retained .pt/.npz files"
-        )
+        report.warn("Git LFS is missing. Install it to download the 3D data and results.")
     else:
         report.check("git-lfs executable is available")
 
@@ -724,7 +710,7 @@ def check_git(root: Path, report: Report) -> None:
         return
     head = run("rev-parse", "--verify", "HEAD")
     if head.returncode != 0:
-        report.error("repository has no commit; create and inspect the initial commit")
+        report.error("Git could not resolve HEAD")
     status = run("status", "--porcelain")
     if status.stdout.strip():
         report.error("Git working tree/index is not clean")
@@ -754,7 +740,9 @@ def emit(report: Report, *, profile: str, as_json: bool) -> int:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument(
         "--repository-root",
         default=str(Path(__file__).resolve().parents[1]),
@@ -773,10 +761,7 @@ def main() -> None:
     parser.add_argument(
         "--asset-root",
         default="",
-        help=(
-            "Required by --profile lowdim-evaluation and paper; root resolving "
-            "low-dimensional paths."
-        ),
+        help="Parent of datasets/ for lowdim-evaluation and paper.",
     )
     parser.add_argument("--check-git", action="store_true")
     parser.add_argument("--json", action="store_true")

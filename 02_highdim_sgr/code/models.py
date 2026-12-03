@@ -1,5 +1,3 @@
-"""Neural models shared by the generic high-dimensional pipeline."""
-
 from __future__ import annotations
 
 import math

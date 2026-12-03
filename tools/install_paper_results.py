@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the files in a 3D paper-results ZIP archive and install them in a checkout."""
+"""Verify and install a ZIP archive of 3D reconstruction results."""
 
 from __future__ import annotations
 
@@ -114,7 +114,7 @@ def needs_install(
     if already_installed:
         return False
     raise FileExistsError(
-        f"Refusing to replace {destination}; pass --overwrite"
+        f"{destination} differs from the archived file. Use --overwrite to replace it."
     )
 
 

@@ -1,13 +1,7 @@
 #!/usr/bin/env python3
-"""Estimate surface area from a point cloud and plan Gaussian-KNN truncation.
-
-For a two-dimensional surface in 3D, the planner estimates area from KNN
-radii at several scales. Given the number of support samples and Gaussian
-sigma, it estimates the K needed to reach the radii containing 98% and 99%
-of the tangent-plane Gaussian kernel mass.
-
-By default, points and sigma use the normalized coordinates of the 3D SGR
-cache builder. Pass ``--no-normalize`` to use input coordinates.
+"""Estimate surface area and the neighbor counts needed to cover 98% and 99%
+of the Gaussian kernel mass in the tangent plane. Points and sigma use
+normalized coordinates by default.
 """
 
 from __future__ import annotations
@@ -131,7 +125,6 @@ def normalize_like_sgr(
 
 
 def parse_area_neighbors(text: str) -> tuple[int, ...]:
-    """Parse a comma-separated sequence such as ``16,32,64``."""
     try:
         values = tuple(
             sorted(
@@ -198,7 +191,7 @@ def prepare_area_coordinates(
     finite = values[np.isfinite(values).all(axis=1)]
     finite_count = int(len(finite))
     if not finite_count:
-        raise ValueError("points contains no finite rows")
+        raise ValueError("Point cloud contains no finite rows")
 
     if normalize:
         working, mean, scale = normalize_like_sgr(finite)
@@ -271,8 +264,7 @@ def squared_knn_radius_sums(
             radius = distances[:, neighbor]
             if np.any(~np.isfinite(radius)) or np.any(radius <= 0.0):
                 raise ValueError(
-                    "KNN area radii are non-finite or zero; check for "
-                    "degenerate/duplicate point-cloud coordinates"
+                    "Neighbor radii must be finite and positive. Check for duplicate points."
                 )
             sums[neighbor] += float(np.sum(np.square(radius), dtype=np.float64))
     if measured != len(probes):
@@ -425,8 +417,8 @@ def compute_knn_requirement(
     rounded = _round_up(knn_k, int(knn_round_up_multiple))
     if rounded > count:
         raise ValueError(
-            f"Required K={rounded} exceeds num_samples={count}; decrease "
-            "sigma/confidence or increase the support sample count"
+            f"Required K={rounded} exceeds num_samples={count}. "
+            "Reduce sigma or coverage confidence, or increase the sample count."
         )
     achieved = float(poisson.cdf(rounded - 1, expected))
     return GaussianKNNRequirement(
@@ -514,7 +506,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--num-samples",
         required=True,
         type=int,
-        help="Number of surface-support samples used by Gaussian-KNN.",
+        help="Number of surface samples used to estimate the score.",
     )
     parser.add_argument(
         "--sigma",
@@ -525,10 +517,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--no-normalize",
         action="store_true",
-        help=(
-            "Use input coordinates directly. By default the point cloud is "
-            "normalized with the SGR mean/max-radius convention."
-        ),
+        help="Use the original point coordinates and specify sigma in the same units.",
     )
     parser.add_argument(
         "--area-neighbors",
@@ -540,7 +529,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--area-probes",
         type=int,
         default=DEFAULT_AREA_PROBES,
-        help="Maximum point-cloud rows used as area probes.",
+        help="Maximum number of points used to estimate surface area.",
     )
     parser.add_argument(
         "--coverage-confidence",
@@ -552,7 +541,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--knn-round-up-multiple",
         type=int,
         default=1,
-        help="Optionally round each recommended K up to this multiple.",
+        help="Round each recommended K up to this multiple.",
     )
     parser.add_argument("--seed", type=int, default=20260801)
     parser.add_argument("--workers", type=int, default=-1)

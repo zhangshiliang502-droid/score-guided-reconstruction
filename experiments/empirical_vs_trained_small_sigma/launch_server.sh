@@ -24,7 +24,7 @@ wait_for_jobs() {
   done
   pending_pids=()
   if (( failed )); then
-    printf 'Training failed; inspect the logs in %s/logs.\n' "${OUTPUT_ROOT}" >&2
+    printf 'Training failed. See %s/logs/\n' "${OUTPUT_ROOT}" >&2
   fi
   return "${failed}"
 }

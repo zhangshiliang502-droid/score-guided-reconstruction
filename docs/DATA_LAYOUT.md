@@ -76,8 +76,9 @@ the inputs.
 python tools/build_lowdim_asset_manifest.py --asset-root .
 ```
 
-The included definitions generate reference meshes for Sphere, CV2Radial and
-FlowerPetal. For exact re-evaluation, use the hash-verified Git LFS copies.
+The generator writes Sphere, CV2Radial and FlowerPetal meshes under
+`<asset-root>/A/datasets/source_meshes/`. For exact re-evaluation, use the
+hash-verified Git LFS copies under `datasets/source_meshes/`.
 
 ## Dense 3D score support
 

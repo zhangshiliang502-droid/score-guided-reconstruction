@@ -157,8 +157,6 @@ def build_arg_parser() -> argparse.ArgumentParser:
 
 
 def validate_positive_arguments(args: argparse.Namespace) -> None:
-    """Reject invalid schedules before loading the potentially large dataset."""
-
     for name in (
         "train_size",
         "val_size",
@@ -191,7 +189,7 @@ def prepare_training_data(
     data_dim = int(points.shape[1])
     if total_needed > len(points):
         raise ValueError(
-            f"invalid dataset shape/size: {points.shape}, requested={total_needed}"
+            f"Training and validation require {total_needed} points, got shape {points.shape}"
         )
 
     mean_np, scale, normalization = load_normalization(

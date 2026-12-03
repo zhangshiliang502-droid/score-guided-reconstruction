@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""Package the paper's 3D checkpoints, reconstructions and evaluation records in a ZIP.
+"""Archive the 3D checkpoints, meshes and evaluation records with checksums.
 
-The archive includes a checksum for each file. Fetch the input clouds and
-reference meshes separately with Git LFS under datasets/.
+Fetch input clouds and reference meshes separately with Git LFS.
 """
 
 from __future__ import annotations
@@ -148,7 +147,7 @@ def main() -> None:
     output = resolve_output(args, root)
     if output.exists() and not args.overwrite:
         raise FileExistsError(
-            f"Refusing to overwrite {output}; pass --overwrite explicitly"
+            f"{output} already exists. Use --overwrite to replace it."
         )
     files = discover(root)
     checkpoints, meshes = validate_result_set(files)

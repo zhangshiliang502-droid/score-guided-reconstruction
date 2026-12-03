@@ -1,5 +1,3 @@
-"""Analytic implicit expression for the 6D paper example."""
-
 from __future__ import annotations
 
 import numpy as np

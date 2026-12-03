@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""List the input clouds and reference meshes for the 3D paper evaluations.
-
-For each Git LFS file under datasets/ used in evaluation, record its relative
-path, byte count, SHA-256 hash and source.
-"""
+"""Record paths, sizes, SHA-256 hashes and sources for the 3D evaluation inputs."""
 
 from __future__ import annotations
 
@@ -111,31 +107,31 @@ def build_manifest(asset_root: Path) -> dict[str, Any]:
                 "url": "https://deep-geometry.github.io/abc-dataset/",
                 "acquisition": "From the repository root, run git lfs pull to fetch the files under datasets/. Check them with python tools/validate_release.py --profile lowdim-evaluation --asset-root .",
                 "distribution_status": "included-in-this-repository-via-git-lfs",
-                "note": "The paper used components selected from ABC v00 OBJ chunk 0000 and point clouds sampled during preprocessing. The asset entries give the SHA-256 hash of each file."
+                "note": "Selected components from ABC v00 OBJ chunk 0000 and point clouds sampled during preprocessing."
             },
             "stanford_3d_scanning_repository": {
                 "url": "https://graphics.stanford.edu/data/3Dscanrep/",
                 "acquisition": "From the repository root, run git lfs pull to fetch the files under datasets/. Check them with python tools/validate_release.py --profile lowdim-evaluation --asset-root .",
                 "distribution_status": "included-in-this-repository-via-git-lfs",
-                "note": "Bunny and Armadillo come from the Stanford 3D Scanning Repository. The asset entries give the SHA-256 hashes for the files used in the paper."
+                "note": "Bunny and Armadillo come from the Stanford 3D Scanning Repository."
             },
             "open3d_monkey_model": {
                 "url": "https://www.open3d.org/docs/release/python_api/open3d.data.MonkeyModel.html",
                 "acquisition": "From the repository root, run git lfs pull to fetch the files under datasets/. Check them with python tools/validate_release.py --profile lowdim-evaluation --asset-root .",
                 "distribution_status": "included-in-this-repository-via-git-lfs",
-                "note": "The Monkey geometry comes from Open3D MonkeyModel. The asset entries give the SHA-256 hashes for the files used in the paper."
+                "note": "The Monkey geometry comes from Open3D MonkeyModel."
             },
             "repository_analytic_geometry": {
                 "url": "https://github.com/zhangshiliang502-droid/score-guided-reconstruction/blob/main/03_evaluation/generate_analytic_reference_meshes.py",
                 "acquisition": "From the repository root, run git lfs pull to fetch the files under datasets/. Check them with python tools/validate_release.py --profile lowdim-evaluation --asset-root .",
                 "distribution_status": "included-in-this-repository-via-git-lfs",
-                "note": "The download includes the analytic reference meshes and author-generated training clouds. The linked script regenerates the reference meshes."
+                "note": "Author-generated training clouds and analytic reference meshes. The linked script regenerates the meshes."
             },
             "author_supplied_geometry": {
                 "url": "https://github.com/zhangshiliang502-droid/score-guided-reconstruction/blob/main/docs/DATA_LAYOUT.md",
                 "acquisition": "From the repository root, run git lfs pull to fetch the files under datasets/. Check them with python tools/validate_release.py --profile lowdim-evaluation --asset-root .",
                 "distribution_status": "included-in-this-repository-via-git-lfs",
-                "note": "The download includes the author-supplied Knot point cloud and reference mesh. The asset entries give the size and SHA-256 of both files."
+                "note": "Author-supplied Knot point cloud and reference mesh."
             }
         },
         "assets": assets,
@@ -147,7 +143,7 @@ def main() -> None:
     parser.add_argument(
         "--asset-root",
         required=True,
-        help="Directory containing datasets/ for the paths in the configurations.",
+        help="Directory containing datasets/.",
     )
     parser.add_argument("--output", default=str(DEFAULT_OUTPUT))
     args = parser.parse_args()
